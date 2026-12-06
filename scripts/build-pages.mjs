@@ -62,7 +62,7 @@ const office = {
   '@type': 'RealEstateAgent',
   '@id': `${site.origin}/#office`,
   name: site.name.ar,
-  alternateName: site.name.en,
+  alternateName: [site.name.en, ...(site.alternate_names || [])],
   url: url(),
   logo: `${site.origin}/assets/favicon-192.png`,
   telephone: site.whatsapp.number,
@@ -128,6 +128,20 @@ function latestDate(dates) {
   return best;
 }
 
+function unitPrice(unit) {
+  const price = unit.price;
+  return price && !price.hidden && Number.isFinite(price.amount) && price.amount > 0 ? price.amount : 0;
+}
+
+function fmtNum(n) {
+  return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
 function unitsInCity(city) {
   return unitsLive.filter((unit) => (typeof unit.city === 'string' ? unit.city.trim() : '') === city);
 }
@@ -136,16 +150,26 @@ function cityUnitsSection(p) {
   if (!CITY_UNIT_SLUGS.has(p.slug)) return '';
   const matches = unitsInCity(p.label);
   const sand = (p.sections || []).length % 2 === 1;
+  const priced = matches.filter((unit) => unitPrice(unit) && unit.area_m2 > 0);
   const items = matches.length
     ? `<ul class="city-units">${matches.map((unit) => {
       const label = typeof unit.title === 'string' && unit.title.trim() ? unit.title.trim() : unit.code;
       return `<li><a href="/units/${unit.code}/">${esc(label)}</a></li>`;
     }).join('')}</ul>`
     : '<p><a href="/units/">كل الوحدات</a></p>';
+  const table = priced.length ? `
+      <h3 id="city-prices-title">${esc(`أسعار وحداتنا المعروضة في ${p.label}`)}</h3>
+      <p>الأسعار والمساحات من ترخيص الإعلان لكل وحدة. سعر المتر = السعر ÷ المساحة، مقرّب لأقرب ريال.</p>
+      <div class="table-wrap"><table class="price-table" aria-labelledby="city-prices-title">
+        <thead><tr><th scope="col">الوحدة</th><th scope="col">الحي</th><th scope="col">المساحة (م²)</th><th scope="col">السعر (ر.س)</th><th scope="col">سعر المتر (ر.س)</th></tr></thead>
+        <tbody>
+${priced.map((unit) => `          <tr><td><a href="/units/${unit.code}/">${esc(unit.code)}</a> ${esc(unit.type || '')}</td><td>${esc(unit.neighbourhood || '')}</td><td class="ltr">${fmtNum(unit.area_m2)}</td><td class="ltr">${fmtNum(unitPrice(unit))}</td><td class="ltr">${fmtNum(Math.round(unitPrice(unit) / unit.area_m2))}</td></tr>`).join('\n')}
+        </tbody>
+      </table></div>` : '';
   return `  <section${sand ? ' class="sand"' : ''} aria-labelledby="city-units-title">
     <div class="wrap prose">
       <div class="sec-head"><h2 id="city-units-title">${esc(`وحدات متاحة في ${p.label}`)}</h2></div>
-      ${items}
+      ${items}${table}
     </div>
   </section>
 `;
@@ -199,7 +223,7 @@ const page = (p) => {
   const faq = p.faq?.length ? p.faq : null;
   const graph = [
     office,
-    { '@type': 'WebPage', '@id': url(p), url: url(p), name: p.title, description: p.description, inLanguage: 'ar', isPartOf: { '@id': `${site.origin}/#site` }, about: { '@id': office['@id'] } },
+    { '@type': 'WebPage', '@id': url(p), url: url(p), name: p.title, description: p.description, inLanguage: 'ar', dateModified: pageLastmod(p), isPartOf: { '@id': `${site.origin}/#site` }, about: { '@id': office['@id'] } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'الرئيسية', item: url() }, { '@type': 'ListItem', position: 2, name: p.label, item: url(p) }] },
   ];
   if (faq) graph.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
@@ -249,6 +273,7 @@ ${schema(graph)}
       ${p.en ? `<p class="en en-line">${esc(p.en)}</p>` : ''}
       <p class="lead">${esc(p.lead)}</p>
       <a class="btn btn-gold" href="${siteWa}">${ICON_CHAT}تواصل عبر واتساب</a>
+      <p class="updated">آخر تحديث: <time datetime="${pageLastmod(p)}">${fmtDate(pageLastmod(p))}</time></p>
     </div>
   </section>
 ${(p.sections || []).map((s, i) => `  <section class="${i % 2 ? 'sand' : ''}">
@@ -385,7 +410,7 @@ ${live.map((p) => `- [${p.label}](${url(p)}): ${p.description}\n`).join('')}
 ## الوحدات
 
 - [الوحدات](${site.origin}/units/): ${INDEX_NOTE}
-${unitsLive.map((u) => `- [${u.code}](${site.origin}/units/${u.code}/): ${u.seo.description}\n`).join('')}`);
+${unitsLive.map((u) => `- [${u.code}](${site.origin}/units/${u.code}/): ${u.seo.description}${unitPrice(u) ? ` السعر: ${fmtNum(unitPrice(u))} ر.س، المساحة: ${fmtNum(u.area_m2)} م² (من ترخيص الإعلان ${u.ad_license_number}).` : ''}\n`).join('')}`);
 
 console.log(`built ${pages.length} page(s) (${pages.length - live.length} draft), ${builtUnits.published.length} published unit(s)${previewDrafts ? `, previewing ${builtUnits.visible.length}` : ''}, units/index.json (${builtUnits.feed.units.length}), index.html blocks, 404.html, sitemap.xml (${live.length + 2 + unitsLive.length} urls), llms.txt`);
 

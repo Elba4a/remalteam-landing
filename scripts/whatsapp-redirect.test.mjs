@@ -124,7 +124,7 @@ test('sitemap, robots, and IndexNow omit /wa/', () => {
   const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.equal(xml.includes('/wa/'), false);
-  assert.equal(locs.length, 19);
+  assert.equal(locs.length, 20);
   assert.equal(locs.some((loc) => loc.includes('/wa/')), false);
   for (const [path] of ROUTES) assert.equal(xml.includes(path), false, path);
   assert.equal(robots.includes('/wa/'), false);
