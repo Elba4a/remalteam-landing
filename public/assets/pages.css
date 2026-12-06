@@ -145,3 +145,11 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 }
 .unit-logo-card{display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:16/10;background:var(--night,#1b1712);color:var(--gold,#c9a45c);border-radius:inherit}
 .unit-logo-card img{width:min(50%,220px);height:auto}
+.page-hero .updated { margin: 16px 0 0; color: #b9b2a6; font-size: 14px; line-height: 20px; }
+.prose h3 { margin: 32px 0 8px; font-size: 20px; line-height: 28px; }
+.table-wrap { overflow-x: auto; }
+.price-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.price-table th, .price-table td { padding: 10px 8px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+.price-table th { font-weight: 600; }
+.price-table td.ltr { text-align: end; white-space: nowrap; }
+@media (max-width: 480px) { .price-table { font-size: 13px; } .price-table th, .price-table td { padding: 8px 4px; } }

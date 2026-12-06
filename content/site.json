@@ -1,6 +1,7 @@
 {
   "origin": "https://remalteam.com",
   "name": { "ar": "مكتب الرمال تيم العقارية", "en": "Al-Remal Team Real Estate" },
+  "alternate_names": ["Remal Team Real Estate", "الرمال تيم العقارية", "الرمال تيم"],
   "commercial_registration": "7053922824",
   "fal_license": "1200048445",
   "whatsapp": { "number": "+966535330034", "url": "https://wa.me/966535330034" },
