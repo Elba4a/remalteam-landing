@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حاسبة التمويل العقاري: احسب القسط ومبلغ التمويل التقريبي | الرمال تيم</title>
-<meta name="description" content="حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة ونسبة الربح التقريبية لتعرف القسط الشهري ومبلغ التمويل التقديري. الموافقة النهائية يحددها البنك.">
+<meta name="description" content="حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة لتعرف القسط الشهري ومبلغ التمويل التقريبي. الحسبة الدقيقة من المكتب، والموافقة النهائية يحددها البنك.">
 <link rel="canonical" href="https://remalteam.com/mortgage-calculator/">
 <meta name="theme-color" content="#1C1D21">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="مكتب الرمال تيم العقارية">
 <meta property="og:title" content="حاسبة التمويل العقاري: احسب القسط ومبلغ التمويل التقريبي | الرمال تيم">
-<meta property="og:description" content="حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة ونسبة الربح التقريبية لتعرف القسط الشهري ومبلغ التمويل التقديري. الموافقة النهائية يحددها البنك.">
+<meta property="og:description" content="حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة لتعرف القسط الشهري ومبلغ التمويل التقريبي. الحسبة الدقيقة من المكتب، والموافقة النهائية يحددها البنك.">
 <meta property="og:url" content="https://remalteam.com/mortgage-calculator/">
 <meta property="og:image" content="https://remalteam.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -102,7 +102,7 @@
       "@id": "https://remalteam.com/mortgage-calculator/",
       "url": "https://remalteam.com/mortgage-calculator/",
       "name": "حاسبة التمويل العقاري: احسب القسط ومبلغ التمويل التقريبي | الرمال تيم",
-      "description": "حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة ونسبة الربح التقريبية لتعرف القسط الشهري ومبلغ التمويل التقديري. الموافقة النهائية يحددها البنك.",
+      "description": "حاسبة تمويل عقاري مبسّطة: أدخل الراتب والالتزامات والمدة لتعرف القسط الشهري ومبلغ التمويل التقريبي. الحسبة الدقيقة من المكتب، والموافقة النهائية يحددها البنك.",
       "inLanguage": "ar",
       "isPartOf": {
         "@id": "https://remalteam.com/#site"
@@ -183,13 +183,13 @@
   <section class="">
     <div class="wrap prose">
       <div class="sec-head"><h2>احسب تمويلك</h2><p class="en">Estimate your finance</p></div>
-      <form class="calc" id="calc" novalidate><div class="calc-fields"><label>صافي الراتب الشهري (ريال)<input name="salary" type="number" inputmode="numeric" min="0" step="100" value="12000" required></label><label>الالتزامات الشهرية الحالية (ريال)<input name="debts" type="number" inputmode="numeric" min="0" step="100" value="0"></label><label>نسبة القسط من الراتب (٪)<input name="share" type="number" inputmode="decimal" min="1" max="100" step="1" value="33" required><small>كم من راتبك تريد أن يذهب للأقساط كلها. الحد الفعلي يحدده البنك.</small></label><label>مدة التمويل (سنة)<input name="years" type="number" inputmode="numeric" min="1" max="30" step="1" value="25" required></label><label>نسبة الربح السنوية التقريبية (٪)<input name="rate" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="5" required><small>ضع النسبة التي عرضها عليك البنك إن وُجدت.</small></label></div><div class="calc-out" aria-live="polite"><p>القسط الشهري التقريبي</p><output name="payment" class="ltr">—</output><p>مبلغ التمويل التقريبي</p><output name="amount" class="ltr">—</output><p class="calc-note">النتيجة تقديرية بمعادلة القسط الثابت، ولا تشمل الرسوم أو التأمين أو الدعم السكني. <strong>الموافقة النهائية والمبلغ يحددهما البنك.</strong></p><p class="calc-note">أرسل النتيجة على واتساب، ونرسل لك خلال دقائق أفضل حسبة لحالتك مع مقارنة البنوك، مجاناً.</p><a class="btn btn-gold" id="calc-wa" href="#contact">أرسل النتيجة واطلب أفضل حسبة</a></div></form><script src="/assets/mortgage-calc.js" defer></script>
+      <form class="calc" id="calc" novalidate><div class="calc-fields"><label>صافي الراتب الشهري (ريال)<input name="salary" type="number" inputmode="numeric" min="0" step="100" value="12000" required></label><label>الالتزامات الشهرية الحالية (ريال)<input name="debts" type="number" inputmode="numeric" min="0" step="100" value="0"></label><label>نسبة القسط من الراتب (٪)<input name="share" type="number" inputmode="decimal" min="1" max="100" step="1" value="33" required><small>كم من راتبك تريد أن يذهب للأقساط كلها. الحد الفعلي يحدده البنك.</small></label><label>مدة التمويل (سنة)<input name="years" type="number" inputmode="numeric" min="1" max="30" step="1" value="25" required></label></div><div class="calc-out" aria-live="polite"><p>القسط الشهري التقريبي</p><output name="payment" class="ltr">—</output><p>مبلغ التمويل التقريبي</p><output name="amount" class="ltr">—</output><p class="calc-approx">قسط تقريبي — الحسبة الدقيقة من المكتب.</p><p class="calc-note">النتيجة تقديرية بمعادلة القسط الثابت، ولا تشمل الرسوم أو التأمين أو الدعم السكني. <strong>الموافقة النهائية والمبلغ يحددهما البنك.</strong></p><p class="calc-note">أرسل النتيجة على واتساب، ونرسل لك خلال دقائق أفضل حسبة لحالتك مع مقارنة البنوك، مجاناً.</p><a class="btn btn-gold" id="calc-wa" href="#contact">أرسل النتيجة واطلب أفضل حسبة</a></div></form><script src="/assets/mortgage-calc.js" defer></script>
     </div>
   </section>
   <section class="sand">
     <div class="wrap prose">
       <div class="sec-head"><h2>كيف تعمل الحاسبة</h2><p class="en">How it works</p></div>
-      <p>نأخذ النسبة التي حددتها من راتبك ونطرح منها التزاماتك الحالية، فيكون الباقي هو <strong>القسط الشهري</strong> المتاح للتمويل العقاري. ثم نحسب <strong>مبلغ التمويل</strong> الذي يغطيه هذا القسط على المدة ونسبة الربح التي أدخلتها، بمعادلة القسط الثابت المعروفة.</p><p>البنوك تضيف معايير أخرى مثل العمر وجهة العمل والسجل الائتماني والدعم السكني، لذلك قد يختلف الرقم الفعلي. أرسل لنا النتيجة على واتساب ونساعدك في حساب أدق ومقارنة العروض. واقرأ أيضاً <a href="/home-finance/">دليل التمويل العقاري</a>.</p>
+      <p>نأخذ النسبة التي حددتها من راتبك ونطرح منها التزاماتك الحالية، فيكون الباقي هو <strong>القسط الشهري</strong> المتاح للتمويل العقاري. ثم نحسب <strong>مبلغ التمويل</strong> التقريبي الذي يغطيه هذا القسط على المدة التي اخترتها، بمعادلة القسط الثابت المعروفة وبتقدير عام لتكلفة التمويل. الحسبة الدقيقة تطلع من المكتب.</p><p>البنوك تضيف معايير أخرى مثل العمر وجهة العمل والسجل الائتماني والدعم السكني، لذلك قد يختلف الرقم الفعلي. أرسل لنا النتيجة على واتساب ونساعدك في حساب أدق ومقارنة العروض. واقرأ أيضاً <a href="/home-finance/">دليل التمويل العقاري</a>.</p>
     </div>
   </section>
   <section class="faq" aria-labelledby="faq-title">

@@ -101,6 +101,7 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .calc-out { background: var(--night); color: var(--on-night); padding: 24px; border-radius: 2px; }
 .calc-out p { color: var(--on-night-muted); margin: 0; }
 .calc-out output { display: block; font: 600 32px/44px var(--f-fig); color: var(--gold); margin: 0 0 16px; }
+.calc-out .calc-approx { color: var(--on-night); font-weight: 500; margin: -4px 0 16px; }
 .calc-out .calc-note { font-size: 14px; line-height: 24px; margin: 8px 0 20px; }
 .calc-out .calc-note strong { color: var(--on-night); }
 

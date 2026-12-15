@@ -86,3 +86,15 @@ test('the mortgage calculator sends its result through /wa/site, greeting first'
   assert.match(js, /`\$\{waBase\}\?text=`? ?\+? ?encodeURIComponent\(|\$\{waBase\}\?text=\$\{encodeURIComponent\(/);
   assert.ok(js.includes(SITE_WA_TEXT), 'message opens with the site greeting');
 });
+
+test('the public calculator never shows or sends a rate', () => {
+  const js = readFileSync(join(pub, 'assets/mortgage-calc.js'), 'utf8');
+  const html = readFileSync(join(pub, 'mortgage-calculator/index.html'), 'utf8');
+  assert.match(js, /const ESTIMATED_ANNUAL_RATE = \d+(?:\.\d+)?;/);
+  assert.equal(js.includes("'rate'"), false, 'no rate input is read');
+  assert.equal(/النسبة:|نسبة الربح|٪/.test(js), false, 'no rate in the message');
+  assert.equal(html.includes('name="rate"'), false);
+  for (const banned of ['نسبة الربح', 'عرضها عليك البنك', 'هامش الربح']) assert.equal(html.includes(banned), false, banned);
+  assert.ok(html.includes('قسط تقريبي — الحسبة الدقيقة من المكتب'));
+  assert.ok(html.includes('الموافقة النهائية والمبلغ يحددهما البنك'), 'disclaimer kept');
+});
