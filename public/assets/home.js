@@ -6,10 +6,6 @@
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -8% 0px' });
   els.forEach(function (e) { io.observe(e); });
-
-  // Floating WhatsApp button once the hero is out of view (phones only via CSS)
-  var fab = document.getElementById('fab');
-  new IntersectionObserver(function (e) { fab.hidden = e[0].isIntersecting; }).observe(document.querySelector('.hero'));
 })();
 
 // 3D hero: only on capable desktops, never with reduced motion or data saver

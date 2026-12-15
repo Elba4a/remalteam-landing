@@ -65,3 +65,14 @@
 /* Home units section */
 .home-units .rt-listing-grid{margin-top:8px}
 .home-units__more{margin-top:24px;text-align:center}
+.home-units__more .btn{justify-content:center}
+@media (max-width:767px){.home-units__more .btn{width:100%}}
+/* Compact card (home page): short title, three features + a count chip, price and CTA on one row.
+   The licence block keeps every line; it only flows in rows. */
+.rt-card--compact .rt-card-title{font-size:19px;line-height:28px}
+.rt-card--compact .rt-card-title a{display:block;padding-block:8px;margin-block:-6px}
+.rt-card--compact .rt-card-specs{padding-block:var(--space-2);margin-block:0}
+.rt-card--compact .rt-card-features{gap:var(--space-1) 6px}
+.rt-card--compact .rt-card-foot{flex-direction:row;align-items:center;flex-wrap:wrap}
+.rt-card--compact .rt-btn{width:auto;padding-inline:var(--space-4)}
+.rt-card--compact .rt-card-legal{flex-direction:row;flex-wrap:wrap;gap:0 var(--space-3)}

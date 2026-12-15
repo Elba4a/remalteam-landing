@@ -144,6 +144,57 @@ export function buildUnitsFeed(units, { origin, today = new Date() } = {}) {
   };
 }
 
+// Office hours in the site's own words, from content/site.json opening_hours.
+// 09:00 -> «9 ص», 17:00 -> «5 م». A weekday no entry covers is listed as closed.
+const DAY_AR = { Saturday: 'السبت', Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة' };
+
+function clockAr(value) {
+  const [hour, minute] = String(value).split(':').map(Number);
+  const text = `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''}`;
+  return `${text} ${hour < 12 ? 'ص' : 'م'}`;
+}
+
+export function officeHours(site) {
+  const entries = Array.isArray(site?.opening_hours) ? site.opening_hours.filter((h) => Array.isArray(h.days) && h.days.length && h.opens && h.closes) : [];
+  const open = entries.map((h) => {
+    const first = DAY_AR[h.days[0]];
+    const last = DAY_AR[h.days[h.days.length - 1]];
+    const time = `${clockAr(h.opens)} – ${clockAr(h.closes)}`;
+    return h.days.length === 1 ? { table: first, sentence: first, time } : { table: `${first} – ${last}`, sentence: `${first} إلى ${last}`, time };
+  });
+  const covered = new Set(entries.flatMap((h) => h.days));
+  const closed = entries.length ? Object.keys(DAY_AR).filter((day) => !covered.has(day)).map((day) => DAY_AR[day]) : [];
+  return { open, closed };
+}
+
+// The one reply promise on the site: minutes, inside working hours only.
+export function replyPromise(site) {
+  const { open } = officeHours(site);
+  if (!open.length) return '';
+  return `راسلنا واتساب ونرد عليك خلال دقائق وقت الدوام: ${open.map((row) => `${row.sentence} ${row.time}`).join('، و')}.`;
+}
+
+export const CONTACT_BRIEF = 'اكتب لنا على واتساب: نوع العقار، الحي، والميزانية أو بيانات التمويل.';
+
+export function contactLead(site) {
+  const promise = replyPromise(site);
+  return `<p>${esc(CONTACT_BRIEF)}</p>${promise ? `\n          <p>${esc(promise)}</p>` : ''}`;
+}
+
+// Phone navigation (under 960px), fixed to the bottom of every page except unit
+// pages, which show the price bar instead. Plain links: it works without JS.
+const TAB_ICON = (id) => `<svg aria-hidden="true"><use href="/assets/icons.svg#${id}"></use></svg>`;
+const TABS = [
+  { key: 'home', href: '/', label: 'الرئيسية', icon: 'home' },
+  { key: 'units', href: '/units/', label: 'الوحدات', icon: 'building' },
+  { key: 'calc', href: '/mortgage-calculator/', label: 'الحاسبة', icon: 'doc' },
+];
+
+export function tabBar(current = '') {
+  const items = TABS.map((tab) => `<a href="${tab.href}"${tab.key === current ? ' aria-current="page"' : ''}>${TAB_ICON(tab.icon)}${tab.label}</a>`).join('');
+  return `<nav class="tabbar" aria-label="التنقل الرئيسي">${items}<a class="tabbar__wa" href="${siteWaHref()}">${TAB_ICON('chat')}واتساب</a></nav>`;
+}
+
 function isHttps(value) {
   try {
     const url = new URL(value);
@@ -548,7 +599,7 @@ function officeWithoutCommercialRegistration(office) {
   return next;
 }
 
-function pageShell({ site, legal, pageLinks, title, description, canonical, robots, ogImage, main, graph, whatsappHref, cardCss = false }) {
+function pageShell({ site, legal, pageLinks, title, description, canonical, robots, ogImage, main, graph, whatsappHref, cardCss = false, tab = '', bottomBar }) {
   // The footer shows the commercial registration like every other public page.
   // The JSON-LD office node on unit pages still leaves it out (home page schema carries it).
   graph = graph.map((node) => (node && node['@type'] === 'RealEstateAgent' ? officeWithoutCommercialRegistration(node) : node));
@@ -581,12 +632,13 @@ ${robots ? `<meta name="robots" content="${esc(robots)}">\n` : ''}<link rel="can
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=Barlow+Condensed:wght@500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/tabbar.css">
 ${cardCss ? '<link rel="stylesheet" href="/assets/rt-listing-card.css">\n' : ''}
 <script type="application/ld+json">
 ${jsonLd({ '@context': 'https://schema.org', '@graph': graph })}
 </script>
 </head>
-<body>
+<body${bottomBar ? ' class="has-unit-bar"' : ''}>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="site-head night">
   <div class="wrap">
@@ -602,7 +654,7 @@ ${main}
         <div>
           <h2 id="contact-title">تواصل معنا</h2>
           <p class="en">Get in touch</p>
-          <p>اكتب لنا على واتساب: نوع العقار، الحي، والميزانية أو بيانات التمويل. حسبة التمويل ومقارنة البنوك نرسلها لك خلال دقائق، وباقي الطلبات نرد عليها في أقرب وقت.</p>
+          ${contactLead(site)}
           <a class="btn btn-gold" href="${esc(wa)}">${ICON_CHAT}تواصل عبر واتساب</a>
         </div>
         ${pageLinks}
@@ -615,6 +667,7 @@ ${main}
     </div>
   </section>
 </main>
+${bottomBar || tabBar(tab)}
 </body>
 </html>
 `;
@@ -672,6 +725,7 @@ ${flagHtml(units, today)}${list}
     main,
     graph,
     cardCss: units.length > 0,
+    tab: 'units',
   });
 }
 
@@ -687,7 +741,7 @@ function detailLicense(view) {
   return `<div class="unit-license">
           ${qr}<div>
             <p class="lbl">ترخيص الإعلان</p>
-            <p class="ltr">${esc(view.license.number)}</p>
+            <p><span class="ltr">${esc(view.license.number)}</span></p>
             ${expiry}
             <p>المعلن: ${esc(advertiser)}</p>
             <p>رخصة فال <span class="ltr">${esc(fal)}</span></p>
@@ -696,10 +750,23 @@ function detailLicense(view) {
         </div>`;
 }
 
+// Page heading: type + deal + district/city, short enough for two lines on a phone.
+// The full descriptive title stays in <title>, the JSON-LD name and the image alt.
+function shortType(unit) {
+  return typeof unit.type === 'string' ? unit.type.replace(/\s*[–—-]\s*/g, ' ').trim() : '';
+}
+
+export function unitHeading(unit) {
+  const type = shortType(unit);
+  if (!type) return cardTitle(unit);
+  const where = locationLine(unit.neighbourhood, unit.city);
+  return `${type} ${DEAL_LABEL}${where ? ` – ${where}` : ''}`;
+}
+
 function renderDetail(unit, ctx) {
   const view = unitCardView(unit, ctx.site.whatsapp.url, ctx.today);
   const photos = unit.media.logo ? [] : (unit.media.photos?.length ? unit.media.photos : [unit.media.cover]).filter((photo) => photo !== unit.media.cover);
-  const thumbs = photos.map((photo) => `        <img src="${esc(publicUrl(unit, photo))}" alt="${esc(view.alt)}" width="1280" height="800" loading="lazy" decoding="async">`).join('\n');
+  const thumbs = photos.map((photo) => `          <img src="${esc(publicUrl(unit, photo))}" alt="${esc(view.alt)}" width="1280" height="800" loading="lazy" decoding="async">`).join('\n');
   const video = unit.media.video
     ? `      <div class="unit-video"><video controls playsinline preload="metadata" poster="${esc(publicUrl(unit, unit.media.poster))}"><source src="${esc(publicUrl(unit, unit.media.video))}" type="video/mp4"></video></div>`
     : '';
@@ -715,6 +782,17 @@ function renderDetail(unit, ctx) {
   const waButton = view.disabledWa
     ? `<span class="btn btn-gold btn-disabled" aria-disabled="true">${ICON_CHAT}${esc(ctaLabel)}</span>`
     : `<a class="btn btn-gold" href="${esc(view.waHref)}" target="_blank" rel="noopener">${ICON_CHAT}${esc(ctaLabel)}</a>`;
+  // Phone only (under 960px): the price and the unit's own WhatsApp link stay in reach
+  // while the page scrolls. It takes the place of the site tab bar on unit pages.
+  const barType = shortType(unit);
+  const barLabel = `${barType ? `${esc(barType)} · ` : ''}<span class="ltr">${esc(unit.code)}</span>`;
+  const barButton = view.disabledWa
+    ? `<span class="btn btn-gold btn-disabled" aria-disabled="true">${ICON_CHAT}${esc(view.closed ? CLOSED_CTA : 'واتساب')}</span>`
+    : `<a class="btn btn-gold" href="${esc(view.waHref)}" target="_blank" rel="noopener">${ICON_CHAT}واتساب</a>`;
+  const unitBar = `<aside class="unit-bar" aria-label="السعر والتواصل">
+  <p class="unit-bar__price${view.price.hidden ? ' unit-bar__price--text' : ''}"><small>${barLabel}</small><span>${price}</span></p>
+  ${barButton}
+</aside>`;
   const origin = ctx.site.origin;
   const url = `${origin}/units/${unit.code}/`;
   const title = unit.seo?.title?.trim() || `وحدة ${unit.code} | ${ctx.site.name.ar}`;
@@ -746,12 +824,11 @@ function renderDetail(unit, ctx) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${origin}/` }, { '@type': 'ListItem', position: 2, name: 'الوحدات', item: `${origin}/units/` }, { '@type': 'ListItem', position: 3, name: unit.code, item: url }] },
     listing,
   ];
-  const main = `  <section class="page-hero night" aria-labelledby="page-title">
+  const main = `  <section class="page-hero page-hero--unit night" aria-labelledby="page-title">
     <div class="wrap">
       <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <a href="/units/">الوحدات</a> / <span class="ltr">${esc(unit.code)}</span></nav>
       <p class="eyebrow ltr">${esc(unit.code)}</p>
-      <h1 id="page-title">${esc(view.title)}</h1>
-      <p class="en en-line">Unit ${esc(unit.code)}</p>
+      <h1 id="page-title">${esc(unitHeading(unit))}</h1>
     </div>
   </section>
   <section>
@@ -759,15 +836,19 @@ function renderDetail(unit, ctx) {
 ${flagHtml([unit], ctx.today)}      <div class="unit-layout${view.closed ? ' unit-layout--closed' : ''}">
         <div class="unit-gallery">
           ${unit.media.logo ? `<div class="unit-logo-card"><img src="${esc(view.coverUrl)}" alt="الرمال تيم" width="220" height="80" decoding="async"><span class="ltr">${esc(unit.code)}</span></div>` : `<img src="${esc(view.coverUrl)}" alt="${esc(view.alt)}" width="1280" height="800" fetchpriority="high" decoding="async">`}
-          ${thumbs ? `<div class="unit-gallery__rest">\n${thumbs}\n          </div>` : ''}
         </div>
         <div class="unit-buy">
-          <p class="unit-price${view.closed ? ' unit-price--closed' : ''}">${price}</p>
-          <p class="unit-deal">${esc(view.dealLabel)}</p>
-          <p class="unit-status unit-status--${esc(unit.status)}">${esc(view.statusLabel)}</p>
+          <div class="unit-buy__row">
+            <p class="unit-price${view.closed ? ' unit-price--closed' : ''}">${price}</p>
+            <div class="unit-buy__tags">
+              <p class="unit-deal">${esc(view.dealLabel)}</p>
+              <p class="unit-status unit-status--${esc(unit.status)}">${esc(view.statusLabel)}</p>
+            </div>
+          </div>
           ${waButton}
           ${detailLicense(view)}
         </div>
+        ${thumbs ? `<div class="unit-gallery__rest">\n${thumbs}\n        </div>` : ''}
         <dl class="unit-specs">
 ${specs}
         </dl>
@@ -785,6 +866,7 @@ ${specs}
     main,
     graph,
     whatsappHref: view.disabledWa ? undefined : view.waHref,
+    bottomBar: unitBar,
   });
 }
 
@@ -861,10 +943,13 @@ export function buildUnitPages({ publicDir, site, office, legal, pageLinks, unit
 // Home page section under the hero. Only units that pass the licence check
 // (number + unexpired expiry; QR optional) are listed; with none, both the
 // section and the hero button render as empty strings, so nothing shows.
+export const HOME_UNITS_LIMIT = 3;
+
 export function renderHomeUnits(units, { whatsapp, today = new Date() }) {
   const live = publishedUnits(units, today);
   if (!live.length) return { section: '', cta: '' };
-  const cards = live.map((unit) => renderListingCard(toSpecUnit(unit, today), { whatsapp }, { photoBase: cardPhotoBase(unit) })).join('\n');
+  // The home page shows the first few published units as compact cards; /units/ has them all, in full.
+  const cards = live.slice(0, HOME_UNITS_LIMIT).map((unit) => renderListingCard(toSpecUnit(unit, today), { whatsapp }, { photoBase: cardPhotoBase(unit), compact: true })).join('\n');
   const section = `  <link rel="stylesheet" href="/assets/rt-listing-card.css">
   <section id="units" class="home-units" aria-labelledby="units-title">
     <div class="wrap">

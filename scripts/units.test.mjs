@@ -311,7 +311,10 @@ test('checked-in units 1-10 publish with expiry, photos, and no QR', () => {
   }
   const home = renderHomeUnits(doc.units, { whatsapp: site.whatsapp.url, today });
   assert.ok(home.cta.includes('شوف الوحدات المتاحة') && home.cta.includes('href="#units"'));
-  for (const code of codes) assert.ok(home.section.includes(`data-ref="${code}"`), code);
+  // The home page shows the first three published units; /units/ lists them all.
+  for (const code of codes) assert.equal(home.section.includes(`data-ref="${code}"`), codes.indexOf(code) < 3, code);
+  const index = readFileSync(join(root, 'public/units/index.html'), 'utf8');
+  for (const code of codes) assert.ok(index.includes(`data-ref="${code}"`), code);
   assert.equal(home.section.includes('rt-card-logo'), false);
   assert.equal(visibleText(home.section).includes('4 غرف نوم'), false);
   assert.ok(home.section.includes('ينتهي'));
@@ -338,7 +341,8 @@ test('checked-in units 1-10 publish with expiry, photos, and no QR', () => {
   for (const [code, area] of Object.entries(areas)) {
     const page = readFileSync(join(root, 'public/units', code, 'index.html'), 'utf8');
     assert.ok(page.includes(`<span class="ltr">${area}</span> م²`), code);
-    assert.ok(html.includes(`<span class="rt-num">${area}</span> م²`), code);
+    assert.ok(index.includes(`<span class="rt-num">${area}</span> م²`), code);
+    assert.equal(html.includes(`<span class="rt-num">${area}</span> م²`), codes.indexOf(code) < 3, code);
     assert.ok(page.includes('ينتهي'));
     assert.ok(page.includes('15/04/2027'));
     assert.ok(page.includes('0535330034'));
@@ -358,16 +362,21 @@ test('filling expiry + QR publishes the unit on the home section with the hero b
   const home = renderHomeUnits(filled, { whatsapp: site.whatsapp.url, today });
   assert.ok(home.cta.includes('شوف الوحدات المتاحة') && home.cta.includes('href="#units"'));
   assert.ok(home.section.includes('id="units"'));
-  assert.ok(home.section.includes('data-ref="RT-008"') && home.section.includes('data-ref="RT-007"'));
+  // Home lists the first three published units, so the two filled units are rendered on their own.
+  const homeFilled = renderHomeUnits(filled.filter((u) => u.ad_license_qr), { whatsapp: site.whatsapp.url, today });
+  assert.ok(homeFilled.section.includes('data-ref="RT-008"') && homeFilled.section.includes('data-ref="RT-007"'));
   assert.ok(home.section.includes('data-ref="RT-001"'));
+  assert.equal(home.section.includes('data-ref="RT-007"'), false);
   const withoutExpiry = renderHomeUnits(filled.map((unit) => (unit.code === 'RT-001' ? { ...unit, ad_license_expiry: '' } : unit)), { whatsapp: site.whatsapp.url, today });
   assert.equal(withoutExpiry.section.includes('data-ref="RT-001"'), false);
   assert.equal(home.section.includes('rt-card-logo'), false);
-  assert.ok(home.section.includes('/units/RT-007/photo-1.jpg'));
-  assert.ok(home.section.includes('/units/RT-008/photo-1.jpg'));
-  assert.ok(home.section.includes('loading="lazy"'));
-  assert.ok(home.section.includes(waHref('RT-008')));
-  assert.ok(home.section.includes('المعاينة مجانية'));
+  assert.ok(homeFilled.section.includes('/units/RT-007/photo-1.jpg'));
+  assert.ok(homeFilled.section.includes('/units/RT-008/photo-1.jpg'));
+  assert.ok(homeFilled.section.includes('loading="lazy"'));
+  assert.ok(homeFilled.section.includes(waHref('RT-008')));
+  // Compact card: the first three features and a count chip; the rest are on the unit page.
+  assert.equal(home.section.includes('المعاينة مجانية'), false);
+  assert.ok(home.section.includes('<li class="rt-card-features__more"><span class="rt-num">+9</span> مزايا</li>'));
   assert.equal(visibleText(home.section).includes('4 غرف نوم'), false);
   assert.equal(home.section.includes('—'), false);
 });
