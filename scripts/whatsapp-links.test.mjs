@@ -83,7 +83,7 @@ test('no script in public/ carries the number or a direct WhatsApp link', () => 
 test('the mortgage calculator sends its result through /wa/site, greeting first', () => {
   const js = readFileSync(join(pub, 'assets/mortgage-calc.js'), 'utf8');
   assert.match(js, /const waBase = '\/wa\/site';/);
-  assert.match(js, /`\$\{waBase\}\?text=`? ?\+? ?encodeURIComponent\(|\$\{waBase\}\?text=\$\{encodeURIComponent\(/);
+  assert.ok(js.includes('`${waBase}?text=${encodeURIComponent('));
   assert.ok(js.includes(SITE_WA_TEXT), 'message opens with the site greeting');
 });
 
@@ -92,9 +92,29 @@ test('the public calculator never shows or sends a rate', () => {
   const html = readFileSync(join(pub, 'mortgage-calculator/index.html'), 'utf8');
   assert.match(js, /const ESTIMATED_ANNUAL_RATE = \d+(?:\.\d+)?;/);
   assert.equal(js.includes("'rate'"), false, 'no rate input is read');
-  assert.equal(/النسبة:|نسبة الربح|٪/.test(js), false, 'no rate in the message');
+  assert.equal(/النسبة:|نسبة الربح/.test(js), false, 'no rate in the message');
   assert.equal(html.includes('name="rate"'), false);
   for (const banned of ['نسبة الربح', 'عرضها عليك البنك', 'هامش الربح']) assert.equal(html.includes(banned), false, banned);
   assert.ok(html.includes('قسط تقريبي — الحسبة الدقيقة من المكتب'));
   assert.ok(html.includes('الموافقة النهائية والمبلغ يحددهما البنك'), 'disclaimer kept');
+});
+
+test('the calculator form states its limits and wires its messages', () => {
+  const js = readFileSync(join(pub, 'assets/mortgage-calc.js'), 'utf8');
+  const html = readFileSync(join(pub, 'mortgage-calculator/index.html'), 'utf8');
+  const limits = { salary: ['1', '1000000'], debts: ['0', '1000000'], share: ['1', '100'], years: ['1', '30'] };
+  for (const [name, [min, max]] of Object.entries(limits)) {
+    const input = html.match(new RegExp(`<input id="calc-${name}"[^>]*>`))?.[0] ?? '';
+    assert.ok(input.includes(`min="${min}"`) && input.includes(`max="${max}"`), `${name} limits`);
+    assert.ok(input.includes(`calc-${name}-msg`), `${name} aria-describedby`);
+    assert.ok(html.includes(`<label for="calc-${name}">`), `${name} label`);
+    assert.ok(html.includes(`<small class="calc-msg" id="calc-${name}-msg" hidden></small>`), `${name} message slot`);
+  }
+  assert.match(html, /<div class="calc-out" aria-live="polite">/);
+  assert.ok(html.includes('<p class="calc-error" id="calc-error" hidden></p>'));
+  assert.ok(html.includes('id="calc-wa" href="#contact" aria-describedby="calc-wa-hint calc-error"'));
+  // An empty line («جهة العمل: ») is never sent, and an invalid form cannot send.
+  assert.equal(js.includes('جهة العمل'), false);
+  assert.ok(js.includes(".filter(Boolean).join('\\n')"));
+  assert.ok(js.includes("wa.setAttribute('aria-disabled', 'true')") && js.includes("wa.removeAttribute('href')"));
 });
