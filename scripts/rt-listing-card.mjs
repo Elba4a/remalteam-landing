@@ -11,7 +11,7 @@ export function renderListingCard(unit, company, { iconHref = '/assets/icons.svg
     : photo
     ? `<img src="${esc(photoBase + photo)}" alt="${esc(unit.title || unit.unit_type || 'صورة الوحدة')}" loading="lazy" decoding="async">`
     : `<div class="rt-card-ph"><svg class="rt-waves" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C80 20 160 25 220 55 S290 95 300 85"/><path d="M0 70 C80 40 160 45 220 75 S290 115 300 105"/><path d="M0 90 C80 60 160 65 220 95 S290 135 300 125"/></svg><b>مكان صورة العقار</b><span>صورة حقيقية للوحدة فقط</span></div>`;
-  const linkedMedia = v.detailHref ? `<a href="${esc(v.detailHref)}">${media}</a>` : media;
+  const linkedMedia = v.detailHref ? `<a href="${esc(v.detailHref)}" aria-label="${esc(`تفاصيل الوحدة ${unit.ref}: ${h.title}`)}">${media}</a>` : media;
   const tag = unit.sample ? '<span class="rt-card-tag">مثال</span>' : (v.draft ? '<span class="rt-card-tag rt-card-tag--draft">مسودة</span>' : '');
   const cta = v.closed
     ? `<a class="rt-btn rt-btn-primary" aria-disabled="true">تم البيع</a>`

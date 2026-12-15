@@ -129,6 +129,8 @@ test('built pages canonicalise themselves and link only to final URLs', () => {
     }
     for (const href of collectHtmlRefs(html)) {
       if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) continue;
+      // The counted WhatsApp route is a Worker 302 by design (worker.js), not a page.
+      if (href === '/wa/site' || href.startsWith('/wa/site?text=')) continue;
       assertFinalUrl(href, rel);
     }
     for (const block of html.matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/g)) {
