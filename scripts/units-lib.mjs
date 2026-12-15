@@ -878,7 +878,7 @@ export function renderHomeUnits(units, { whatsapp, today = new Date() }) {
       <div class="rt-listing-grid">
 ${cards}
       </div>
-      <p class="home-units__more"><a class="btn btn-ghost" href="/units/">كل الوحدات</a></p>
+      <p class="home-units__more"><a class="btn btn-line" href="/units/">كل الوحدات</a></p>
     </div>
   </section>`;
   const cta = '<a class="btn btn-ghost" href="#units">شوف الوحدات المتاحة</a>';
