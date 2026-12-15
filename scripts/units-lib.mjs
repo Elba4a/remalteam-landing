@@ -547,12 +547,9 @@ function officeWithoutCommercialRegistration(office) {
   return next;
 }
 
-function legalWithoutCommercialRegistration(legal) {
-  return String(legal ?? '').replace(/<span>السجل التجاري:[\s\S]*?<\/span>\s*/g, '');
-}
-
 function pageShell({ site, legal, pageLinks, title, description, canonical, robots, ogImage, main, graph, whatsappHref, cardCss = false }) {
-  legal = legalWithoutCommercialRegistration(legal);
+  // The footer shows the commercial registration like every other public page.
+  // The JSON-LD office node on unit pages still leaves it out (home page schema carries it).
   graph = graph.map((node) => (node && node['@type'] === 'RealEstateAgent' ? officeWithoutCommercialRegistration(node) : node));
   const wa = whatsappHref || site.whatsapp.url;
   return `<!doctype html>

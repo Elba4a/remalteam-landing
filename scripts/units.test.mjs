@@ -327,7 +327,8 @@ test('checked-in units 1-10 publish with expiry, photos, and no QR', () => {
   assert.ok(html.includes('شوف الوحدات المتاحة'));
   assert.ok(html.includes('data-ref="RT-001"'));
   const detail = readFileSync(join(root, 'public/units/RT-001/index.html'), 'utf8');
-  assert.equal(detail.includes('7053922824'), false);
+  assert.equal(detail.split('7053922824').length - 1, 1, 'CR once, in the footer');
+  assert.ok(detail.split('<footer class="site-foot">')[1].includes('السجل التجاري: <b class="ltr">7053922824</b>'));
   assert.equal(detail.includes('rega.gov.sa'), false);
   assert.equal(detail.includes('photo-5.jpg'), false);
   const areas = {
@@ -505,8 +506,11 @@ test('no QR plus a valid expiry publishes and renders the written licence', () =
     assert.ok(listing.includes('1200048445'), 'FAL');
     assert.ok(listing.includes('0535330034'), 'WhatsApp');
     assert.ok(listing.includes('المعاينة مجانية'));
-    assert.equal(html.includes('7053922824'), false);
-    assert.equal(html.includes('السجل التجاري'), false);
+    assert.equal(listing.includes('7053922824'), false, 'no CR in the listing or the JSON-LD');
+    assert.equal(listing.includes('السجل التجاري'), false);
+    const footer = html.split('<footer class="site-foot">')[1];
+    assert.ok(footer.includes('السجل التجاري: <b class="ltr">7053922824</b>'), 'CR in the footer');
+    assert.equal(html.split('7053922824').length - 1, 1);
     assert.equal(html.includes('رمز QR'), false);
     assert.equal(html.includes('license-qr'), false);
     assert.equal(/<img[^>]+(?:qr|rega)/i.test(html), false);
