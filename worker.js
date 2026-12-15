@@ -5,6 +5,11 @@
 // Engine point on WA_CLICKS (dataset remal_wa_clicks): channel, path, UTC date,
 // and request.cf.country. No IP, user agent, or query string. A missing binding
 // does not change the redirect.
+// /wa/site is also the link behind every WhatsApp button on the site itself. It takes an
+// optional ?text= (a unit's message, the calculator's result) and forwards it as the
+// prefilled text. The number is fixed here, the text must open with the site greeting
+// and is capped, and anything else falls back to the default text. The other channels
+// ignore the query string.
 // Assets html_handling (auto-trailing-slash) redirects /units to /units/ with 307.
 // There is no status setting for that redirect, so a slash-only 307/302 is reissued as 301.
 // HTTP is not rewritten here. The zone "Always Use HTTPS" setting already returns 301
@@ -26,6 +31,26 @@ const WHATSAPP_REDIRECTS = {
   '/wa/status': 'https://wa.me/966535330034?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%AD%D8%A7%D9%84%D8%A9%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8',
 };
 
+const SITE_PATH = '/wa/site';
+const SITE_WHATSAPP = 'https://wa.me/966535330034';
+const SITE_GREETING = 'السلام عليكم، جيتكم من الموقع';
+const SITE_TEXT_MAX = 600; // characters, before encoding
+
+// Location for /wa/site. Only the prefilled text can vary, never the destination.
+function siteLocation(search) {
+  let text = '';
+  try {
+    text = new URLSearchParams(search).get('text') || '';
+  } catch {
+    text = '';
+  }
+  // Keep line breaks, drop other control characters.
+  text = text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim();
+  if (!text.startsWith(SITE_GREETING)) return WHATSAPP_REDIRECTS[SITE_PATH];
+  text = Array.from(text).slice(0, SITE_TEXT_MAX).join('').trim();
+  return `${SITE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
 // blob1/index1 channel, blob2 path, blob3 UTC date, blob4 country, double1 1.
 function canonicalWhatsappPath(pathname, method) {
   if (method !== 'GET' && method !== 'HEAD') return '';
@@ -33,13 +58,13 @@ function canonicalWhatsappPath(pathname, method) {
   return Object.hasOwn(WHATSAPP_REDIRECTS, path) ? path : '';
 }
 
-function whatsappRedirect(pathname, method) {
+function whatsappRedirect(pathname, method, search = '') {
   const path = canonicalWhatsappPath(pathname, method);
   if (!path) return null;
   return new Response(null, {
     status: 302,
     headers: {
-      Location: WHATSAPP_REDIRECTS[path],
+      Location: path === SITE_PATH ? siteLocation(search) : WHATSAPP_REDIRECTS[path],
       'X-Robots-Tag': 'noindex, nofollow',
       'Cache-Control': 'no-store',
     },
@@ -115,7 +140,7 @@ export default {
     const waPath = canonicalWhatsappPath(url.pathname, request.method);
     if (waPath) {
       recordWhatsappClick(env, ctx, request, waPath);
-      return whatsappRedirect(url.pathname, request.method);
+      return whatsappRedirect(url.pathname, request.method, url.search);
     }
     if (url.pathname === UNITS_FEED_PATH && request.method === 'OPTIONS') {
       return new Response(null, {

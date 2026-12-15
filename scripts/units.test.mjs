@@ -83,11 +83,11 @@ test('WhatsApp prefill is the CRM string, percent-encoded', () => {
   assert.equal(waMessage('RT-001'), 'السلام عليكم، جيتكم من الموقع - وحدة RT-001');
   assert.ok(MESSAGE.includes('\u060c'));
   assert.equal(MESSAGE.includes(','), false);
-  const href = waHref('https://wa.me/966535330034', 'RT-001');
-  assert.equal(href, `https://wa.me/966535330034?text=${encodeURIComponent(MESSAGE)}`);
+  const href = waHref('RT-001');
+  assert.equal(href, `/wa/site?text=${encodeURIComponent(MESSAGE)}`);
   assert.equal(href.includes('+'), false);
   assert.ok(href.includes('%20-%20'));
-  assert.equal(new URL(href).searchParams.get('text'), MESSAGE);
+  assert.equal(new URL(href, 'https://remalteam.com').searchParams.get('text'), MESSAGE);
 });
 
 test('missing price, missing status, bad media path, and duplicate code fail', () => {
@@ -167,7 +167,7 @@ test('draft units are not rendered unless previewing, and the card link is byte-
   buildUnitPages({ publicDir, site, office, legal: '', pageLinks: '', units: [draft], preview: true });
   const index = readFileSync(join(publicDir, 'units/index.html'), 'utf8');
   const detail = readFileSync(join(publicDir, 'units/RT-001/index.html'), 'utf8');
-  const href = waHref(site.whatsapp.url, 'RT-001');
+  const href = waHref('RT-001');
   assert.ok(index.includes('rt-listing-card.css'));
   assert.ok(index.includes('class="rt-card rt-listing'));
   assert.ok(index.includes('rt-card--draft'));
@@ -201,7 +201,7 @@ test('published card escapes text and shows the SAR amount', () => {
   assert.ok(html.includes('ر.س'));
   assert.ok(html.includes('للبيع'));
   assert.ok(html.includes('ترخيص الإعلان'));
-  assert.ok(html.includes(`href="${waHref(site.whatsapp.url, 'RT-002')}"`));
+  assert.ok(html.includes(`href="${waHref('RT-002')}"`));
   assert.ok(html.includes('target="_blank"'));
   assert.ok(html.includes('7200000001'));
   assert.ok(html.includes('/units/RT-002/license-qr.png'));
@@ -366,7 +366,7 @@ test('filling expiry + QR publishes the unit on the home section with the hero b
   assert.ok(home.section.includes('/units/RT-007/photo-1.jpg'));
   assert.ok(home.section.includes('/units/RT-008/photo-1.jpg'));
   assert.ok(home.section.includes('loading="lazy"'));
-  assert.ok(home.section.includes(waHref(site.whatsapp.url, 'RT-008')));
+  assert.ok(home.section.includes(waHref('RT-008')));
   assert.ok(home.section.includes('المعاينة مجانية'));
   assert.equal(visibleText(home.section).includes('4 غرف نوم'), false);
   assert.equal(home.section.includes('—'), false);
@@ -681,7 +681,7 @@ test('the public feed lists only public units, with absolute URLs, and rejects a
 
   const detail = readFileSync(join(publicDir, 'units/RT-012/index.html'), 'utf8');
   assert.ok(detail.includes('متاح'));
-  assert.ok(detail.includes(waHref(site.whatsapp.url, 'RT-012')));
+  assert.ok(detail.includes(waHref('RT-012')));
   assert.equal(detail.includes('تم البيع'), false);
   assert.equal(detail.includes('unit-layout--closed'), false);
   assert.equal(html.includes('rt-card--closed'), false);

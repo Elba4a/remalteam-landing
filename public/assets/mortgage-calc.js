@@ -2,7 +2,7 @@
 (() => {
   const form = document.getElementById('calc');
   const wa = document.getElementById('calc-wa');
-  const waBase = document.querySelector('.site-head .btn').href.split('?')[0]; // office number comes from the built header
+  const waBase = '/wa/site'; // counted Worker route; the office number lives in worker.js
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   // Clamped to the input's own min/max (the form is novalidate, so the browser won't).
   const num = (name) => {

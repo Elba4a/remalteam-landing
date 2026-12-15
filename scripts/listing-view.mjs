@@ -43,14 +43,17 @@ export function waMessage(code) {
   return `${SITE_WA_TEXT} - وحدة ${code}`;
 }
 
-export function siteWaHref(whatsappUrl) {
-  const base = String(whatsappUrl).replace(/\/$/, '');
-  return `${base}?text=${encodeURIComponent(SITE_WA_TEXT)}`;
+// Every WhatsApp link on the site goes through the Worker route that counts the
+// click and 302s to the office number (worker.js). With no text the Worker sends
+// SITE_WA_TEXT; a unit link passes its own message in ?text=.
+export const SITE_WA_ROUTE = '/wa/site';
+
+export function siteWaHref() {
+  return SITE_WA_ROUTE;
 }
 
-export function waHref(whatsappUrl, code) {
-  const base = String(whatsappUrl).replace(/\/$/, '');
-  return `${base}?text=${encodeURIComponent(waMessage(code))}`;
+export function waHref(code) {
+  return `${SITE_WA_ROUTE}?text=${encodeURIComponent(waMessage(code))}`;
 }
 
 export function riyadhDate(today = new Date()) {
@@ -164,7 +167,7 @@ export function buildView(unit, company, { iconHref = '/assets/icons.svg' } = {}
     draft,
     closed,
     waDisabled: !closed && (draft || unit.sample === true || !officeUrl),
-    wa_link: officeUrl ? waHref(officeUrl, unit.ref) : '',
+    wa_link: officeUrl ? waHref(unit.ref) : '',
     detailHref: unit.detailHref || '',
     priceParts,
     html: {

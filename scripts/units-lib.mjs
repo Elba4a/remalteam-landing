@@ -20,12 +20,13 @@ import {
   locationLine,
   riyadhDate,
   SITE_WA_TEXT,
+  SITE_WA_ROUTE,
   siteWaHref,
   waHref,
   waMessage,
 } from './listing-view.mjs';
 
-export { HIDDEN_PRICE, esc, licenceExpired, riyadhDate, SITE_WA_TEXT, siteWaHref, waHref, waMessage };
+export { HIDDEN_PRICE, esc, licenceExpired, riyadhDate, SITE_WA_ROUTE, SITE_WA_TEXT, siteWaHref, waHref, waMessage };
 
 export const CODE_RE = /^[A-Z]{2,4}-\d{3,4}$/;
 export const STATUSES = ['draft', 'available', 'reserved', 'sold'];
@@ -461,7 +462,7 @@ export function unitCardView(unit, whatsappUrl, today = new Date()) {
     placeholder,
     closed,
     detailHref: `/units/${unit.code}/`,
-    waHref: waHref(whatsappUrl, unit.code),
+    waHref: waHref(unit.code),
     disabledWa: closed || placeholder,
     coverUrl: coverUrl(unit),
     alt: cardTitle(unit),
@@ -551,7 +552,7 @@ function pageShell({ site, legal, pageLinks, title, description, canonical, robo
   // The footer shows the commercial registration like every other public page.
   // The JSON-LD office node on unit pages still leaves it out (home page schema carries it).
   graph = graph.map((node) => (node && node['@type'] === 'RealEstateAgent' ? officeWithoutCommercialRegistration(node) : node));
-  const wa = whatsappHref || site.whatsapp.url;
+  const wa = whatsappHref || siteWaHref();
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -638,7 +639,7 @@ function renderIndex(units, ctx) {
     : `<div class="units-empty">
       <h2>لا توجد وحدات منشورة حالياً</h2>
       <p>تظهر الوحدة هنا بعد اعتماد مواصفاتها وسعرها. للسؤال عن المتاح الآن، تواصل معنا على واتساب.</p>
-      <a class="btn btn-gold" href="${esc(ctx.site.whatsapp.url)}">${ICON_CHAT}تواصل عبر واتساب</a>
+      <a class="btn btn-gold" href="${esc(siteWaHref())}">${ICON_CHAT}تواصل عبر واتساب</a>
     </div>`;
   const origin = ctx.site.origin;
   const graph = [

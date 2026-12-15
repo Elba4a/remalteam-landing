@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readUnitsDocument, buildUnitPages, publishedUnits, renderHomeUnits, SITE_WA_TEXT, siteWaHref } from './units-lib.mjs';
+import { readUnitsDocument, buildUnitPages, publishedUnits, renderHomeUnits, SITE_WA_ROUTE, SITE_WA_TEXT, siteWaHref } from './units-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -45,9 +45,10 @@ const unitsLive = publishedUnits(unitsDoc.units);
 const previewDrafts = process.argv.includes('--preview-drafts');
 const CITY_UNIT_SLUGS = new Set(['abha', 'khamis-mushait']);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-// One prefilled link for every non-unit button, including the footer.
-// Per-page wa_text is not used. Unit cards keep their own message in waHref().
-const siteWa = siteWaHref(site.whatsapp.url);
+// One counted link (/wa/site) for every non-unit button, including the footer.
+// The Worker adds the shared greeting. Per-page wa_text is not used. Unit cards
+// keep their own message in waHref().
+const siteWa = siteWaHref();
 const HOME_FAQ = [
   { q: 'هل حسبة التمويل ومقارنة البنوك مجانية؟', a: 'نعم. حسبة التمويل ومقارنة البنوك مجاناً لأي شخص يسأل.' },
   { q: 'هل المعاينة مجانية؟', a: 'نعم. المعاينة مجانية.' },
@@ -100,8 +101,9 @@ const legal = (whatsappHref) => `<div class="legal">
           <span>© <span class="ltr">${new Date().getFullYear()}</span> ${site.name.ar}</span>
         </div>`;
 
-// Unit-card links already carry "جيتكم من الموقع - وحدة RT-xxx". Everything else
-// on a non-unit page opens with the shared greeting.
+// Safety net for hand-written HTML (public/index.html, content/pages/*.json): a
+// direct wa.me link becomes the counted /wa/site link. A unit message
+// ("جيتكم من الموقع - وحدة RT-xxx") is kept in ?text=.
 function applySiteWhatsapp(html) {
   return html.replace(/href="(https:\/\/(?:wa\.me|api\.whatsapp\.com)[^"]*)"/g, (full, href) => {
     let parsed;
@@ -112,7 +114,7 @@ function applySiteWhatsapp(html) {
     }
     if (parsed.hostname !== 'wa.me' && parsed.hostname !== 'api.whatsapp.com') return full;
     const text = parsed.searchParams.get('text') || '';
-    if (text.startsWith(`${SITE_WA_TEXT} - وحدة `)) return full;
+    if (text.startsWith(`${SITE_WA_TEXT} - وحدة `)) return `href="${SITE_WA_ROUTE}?text=${encodeURIComponent(text)}"`;
     return `href="${siteWa}"`;
   });
 }
@@ -296,7 +298,7 @@ const builtUnits = buildUnitPages({
   publicDir: pub,
   site,
   office,
-  legal: legal(site.whatsapp.url),
+  legal: legal(siteWa),
   pageLinks: pageLinks('page-links'),
   units: unitsDoc.units,
   preview: previewDrafts,

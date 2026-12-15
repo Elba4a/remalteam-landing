@@ -96,6 +96,76 @@ test('a query string does not change the WhatsApp Location', async () => {
   assert.equal(location, GOOGLE);
 });
 
+test('/wa/site forwards a site message as the prefilled text', async () => {
+  const greeting = 'السلام عليكم، جيتكم من الموقع';
+  const unit = `${greeting} - وحدة RT-001`;
+  const calc = `${greeting}\nالراتب: 12,000\nالمدة: 25 سنة\nأبغى أفضل حسبة مع مقارنة البنوك.`;
+  for (const text of [unit, calc, `${greeting}&phone=1#x?y=2 100%`]) {
+    for (const path of ['/wa/site', '/wa/site/']) {
+      for (const method of ['GET', 'HEAD']) {
+        const hit = await follow(`${path}?text=${encodeURIComponent(text)}`, { method });
+        assert.equal(hit.res.status, 302, text);
+        const target = new URL(hit.location);
+        assert.equal(target.origin + target.pathname, 'https://wa.me/966535330034', text);
+        assert.deepEqual([...target.searchParams.keys()], ['text'], text);
+        assert.equal(target.searchParams.get('text'), text);
+        assert.equal(target.hash, '');
+        assert.equal(hit.location, `https://wa.me/966535330034?text=${encodeURIComponent(text)}`);
+        assert.equal(hit.res.headers.get('cache-control'), 'no-store');
+        assert.deepEqual(hit.calls, []);
+      }
+    }
+  }
+  // CRLF becomes LF, other control characters are dropped.
+  const messy = await follow(`/wa/site?text=${encodeURIComponent(`${greeting}\r\nسطر\u0000\u0007 ثاني`)}`);
+  assert.equal(new URL(messy.location).searchParams.get('text'), `${greeting}\nسطر ثاني`);
+});
+
+test('/wa/site falls back to the default text when the message is not a site message', async () => {
+  const greeting = 'السلام عليكم، جيتكم من الموقع';
+  const bad = [
+    '', '?text=', '?text=%20%20', '?text=hello', '?text=https%3A%2F%2Fevil.example', `?text=${encodeURIComponent(`x ${greeting}`)}`,
+    '?phone=15550000000', '?text=%E0%A4%A', `?to=https://evil.example&phone=1`,
+  ];
+  for (const query of bad) {
+    const hit = await follow(`/wa/site${query}`);
+    assert.equal(hit.res.status, 302, query);
+    assert.equal(hit.location, SITE, query);
+  }
+  // The destination never changes, whatever the query says.
+  const hit = await follow(`/wa/site?phone=15550000000&text=${encodeURIComponent(`${greeting} ok`)}&text=second`);
+  assert.equal(hit.location, `https://wa.me/966535330034?text=${encodeURIComponent(`${greeting} ok`)}`);
+});
+
+test('/wa/site caps the message at 600 characters', async () => {
+  const greeting = 'السلام عليكم، جيتكم من الموقع';
+  const hit = await follow(`/wa/site?text=${encodeURIComponent(greeting + 'ض'.repeat(3000))}`);
+  const text = new URL(hit.location).searchParams.get('text');
+  assert.equal(Array.from(text).length, 600);
+  assert.ok(text.startsWith(greeting));
+  const exact = greeting + 'ب'.repeat(600 - Array.from(greeting).length);
+  const kept = await follow(`/wa/site?text=${encodeURIComponent(exact)}`);
+  assert.equal(new URL(kept.location).searchParams.get('text'), exact);
+});
+
+test('the other channels ignore ?text=', async () => {
+  const text = encodeURIComponent('السلام عليكم، جيتكم من الموقع - وحدة RT-001');
+  for (const [path, location] of ROUTES.filter(([route]) => route !== '/wa/site')) {
+    const hit = await follow(`${path}?text=${text}`);
+    assert.equal(hit.res.status, 302, path);
+    assert.equal(hit.location, location, path);
+  }
+});
+
+test('a site click with a message is counted like any other, without the message', async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  const counter = clickCounter();
+  const hit = await follow(`/wa/site?text=${encodeURIComponent('السلام عليكم، جيتكم من الموقع\nالراتب: 12,000')}`, { env: counter.env, ctx: counter.ctx, cf: { country: 'SA' } });
+  assert.equal(hit.res.status, 302);
+  assert.deepEqual(counter.points, [{ indexes: ['site'], blobs: ['site', '/wa/site', day, 'SA'], doubles: [1] }]);
+  assert.equal(JSON.stringify(counter.points).includes('12,000'), false);
+});
+
 test('only the exact paths redirect', async () => {
   for (const path of ['/wa', '/wa/', '/wa/google//', '/wa/google/extra', '/wa/goog', '/whatsapp', '/sale/']) {
     const { res, calls, location } = await follow(path);
