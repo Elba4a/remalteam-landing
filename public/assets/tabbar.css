@@ -1,0 +1,15 @@
+/* Phone navigation, fixed to the bottom under 960px. Loaded by every page, the 404 included,
+   so each token carries its value as a fallback. Unit pages show .unit-bar (pages.css) instead. */
+.tabbar { display: none; }
+@media (max-width: 959.98px) {
+  body { padding-bottom: calc(61px + env(safe-area-inset-bottom, 0px)); }
+  .site-head .wrap > .btn { display: none; }
+  .tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--night, #1c1d21); border-top: 1px solid rgba(247,244,239,.14); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabbar a { box-sizing: border-box; display: grid; justify-items: center; align-content: center; gap: 2px; height: 60px; color: var(--on-night-muted, #b9b2a6); text-decoration: none; font: 600 12px/16px var(--f-body, "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif); border-top: 2px solid transparent; }
+  .tabbar svg { display: block; width: 22px; height: 22px; }
+  .tabbar a[aria-current] { color: var(--on-night, #f7f4ef); border-top-color: var(--gold, #c8a46b); }
+  .tabbar a.tabbar__wa { background: var(--gold, #c8a46b); color: var(--on-gold, #1c1d21); border-top-color: var(--gold, #c8a46b); }
+  .tabbar a:focus-visible { outline: 2px solid var(--on-night, #f7f4ef); outline-offset: -4px; }
+  .tabbar a.tabbar__wa:focus-visible { outline-color: var(--on-gold, #1c1d21); }
+}
+@media print { .tabbar { display: none; } }

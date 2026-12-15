@@ -2,7 +2,11 @@
 // Uses the same view model as the social templates. Drop into remalteam-landing pages (dir="rtl").
 import { buildView, esc } from './listing-view.mjs';
 
-export function renderListingCard(unit, company, { iconHref = '/assets/icons.svg', photoBase = '' } = {}) {
+// compact: the home-page card. Short title (type · deal), the first COMPACT_FEATURES features and a
+// «+N مزايا» chip, price and WhatsApp on one row. The ad-licence block is kept whole (legal requirement).
+const COMPACT_FEATURES = 3;
+
+export function renderListingCard(unit, company, { iconHref = '/assets/icons.svg', photoBase = '', compact = false } = {}) {
   const v = buildView(unit, company, { iconHref });
   const h = v.html;
   const photo = unit.photos?.[0];
@@ -18,10 +22,16 @@ export function renderListingCard(unit, company, { iconHref = '/assets/icons.svg
     : v.waDisabled
       ? `<a class="rt-btn rt-btn-primary" aria-disabled="true">${h.cta}</a>`
       : `<a class="rt-btn rt-btn-primary" href="${esc(v.wa_link)}" target="_blank" rel="noopener">${h.cta}</a>`;
-  const feats = h.features ? `<ul class="rt-card-features">${h.features}</ul>` : '';
-  const cls = ['rt-card', 'rt-listing', v.closed && 'rt-card--closed', v.draft && !unit.sample && 'rt-card--draft'].filter(Boolean).join(' ');
+  const allFeatures = Array.isArray(unit.features) ? unit.features.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim()) : [];
+  const more = allFeatures.length - COMPACT_FEATURES;
+  const feats = !h.features ? ''
+    : compact
+      ? `<ul class="rt-card-features">${allFeatures.slice(0, COMPACT_FEATURES).map((item) => `<li>${esc(item)}</li>`).join('')}${more > 0 ? `<li class="rt-card-features__more"><span class="rt-num">+${more}</span> مزايا</li>` : ''}</ul>`
+      : `<ul class="rt-card-features">${h.features}</ul>`;
+  const cls = ['rt-card', 'rt-listing', compact && 'rt-card--compact', v.closed && 'rt-card--closed', v.draft && !unit.sample && 'rt-card--draft'].filter(Boolean).join(' ');
   const eyebrow = [h.type, h.deal].filter(Boolean).map((part) => esc(part)).join(' · ');
-  const title = v.detailHref ? `<a href="${esc(v.detailHref)}">${esc(h.title)}</a>` : esc(h.title);
+  const titleText = compact && h.type ? eyebrow : esc(h.title);
+  const title = v.detailHref ? `<a href="${esc(v.detailHref)}">${titleText}</a>` : titleText;
   const loc = h.location ? `<div class="rt-card-loc">${h.location}</div>` : '';
   const price = v.priceParts.hidden
     ? esc(v.priceParts.amount)
@@ -29,7 +39,7 @@ export function renderListingCard(unit, company, { iconHref = '/assets/icons.svg
   return `<article class="${cls}" data-ref="${esc(unit.ref)}" data-status="${esc(unit.status)}">
   <div class="rt-card-media">${linkedMedia}${h.status}${tag}</div>
   <div class="rt-card-body">
-    <div class="rt-card-type">${eyebrow}</div>
+    ${compact ? '' : `<div class="rt-card-type">${eyebrow}</div>`}
     <h3 class="rt-card-title">${title}</h3>
     ${loc}
     <ul class="rt-card-specs">${h.specs}</ul>

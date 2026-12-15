@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readUnitsDocument, buildUnitPages, publishedUnits, renderHomeUnits, SITE_WA_ROUTE, SITE_WA_TEXT, siteWaHref } from './units-lib.mjs';
+import { readUnitsDocument, buildUnitPages, publishedUnits, renderHomeUnits, SITE_WA_ROUTE, SITE_WA_TEXT, siteWaHref, contactLead, officeHours, tabBar } from './units-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -232,6 +232,7 @@ ${p.draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=Barlow+Condensed:wght@500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/pages.css">
+<link rel="stylesheet" href="/assets/tabbar.css">
 ${schema(graph)}
 </head>
 <body>
@@ -271,7 +272,7 @@ ${faq.map((f) => `      <details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p
         <div>
           <h2 id="contact-title">تواصل معنا</h2>
           <p class="en">Get in touch</p>
-          <p>اكتب لنا على واتساب: نوع العقار، الحي، والميزانية أو بيانات التمويل. حسبة التمويل ومقارنة البنوك نرسلها لك خلال دقائق، وباقي الطلبات نرد عليها في أقرب وقت.</p>
+          ${contactLead(site)}
           <a class="btn btn-gold" href="${siteWa}">${ICON_CHAT}تواصل عبر واتساب</a>
         </div>
         ${pageLinks('page-links')}
@@ -284,6 +285,7 @@ ${faq.map((f) => `      <details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p
     </div>
   </section>
 </main>
+${tabBar(p.slug === 'mortgage-calculator' ? 'calc' : '')}
 </body>
 </html>
 `;
@@ -305,6 +307,39 @@ const builtUnits = buildUnitPages({
   mediaRoot: join(root, 'content/unit-media'),
 });
 
+// Office location on the home page: a drawn schematic (no third-party embed), the address,
+// the hours and one link to Google Maps. Address, hours and link come from site.json.
+function officeMap() {
+  const place = `${site.address.street}، ${site.address.locality}`;
+  const hours = officeHours(site);
+  const rows = [
+    ...hours.open.map((row) => `<div><dt>${esc(row.table)}</dt><dd>${esc(row.time)}</dd></div>`),
+    ...hours.closed.map((day) => `<div><dt>${esc(day)}</dt><dd>مغلق</dd></div>`),
+  ].join('');
+  return `      <figure class="office-map reveal">
+        <svg class="office-map__draw" viewBox="0 0 358 220" role="img" aria-label="رسم توضيحي: المكتب على ${esc(site.address.street)} بين أبها وخميس مشيط">
+          <g class="office-map__minor"><path d="M-10 60C60 80 110 60 150 96S250 150 368 138"/><path d="M40 230C70 170 60 120 96 70S150 20 170-10"/><path d="M190 230C200 180 188 150 176 112S210 40 250-10"/><path d="M270 230C262 170 300 120 290 60S320 20 340-10"/><path d="M-10 150C40 140 70 170 130 180S260 200 368 190"/><circle cx="72" cy="158" r="26"/><circle cx="292" cy="62" r="30"/></g>
+          <path class="office-map__major" d="M72 158C110 150 140 128 176 112S250 80 292 62"/>
+          <circle class="office-map__node" cx="72" cy="158" r="4"/><circle class="office-map__node" cx="292" cy="62" r="4"/>
+          <text x="72" y="196" text-anchor="middle">أبها</text>
+          <text x="284" y="30" text-anchor="middle">خميس مشيط</text>
+          <g transform="translate(176 112)"><path class="office-map__pin" d="M0 0C-5-9-13-15-13-25A13 13 0 0 1 13-25C13-15 5-9 0 0Z"/><circle class="office-map__eye" cx="0" cy="-25" r="4.5"/></g>
+        </svg>
+        <figcaption class="office-map__body">
+          <p class="office-map__addr"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>${esc(place)}<small>${esc(site.name.ar)} · رسم توضيحي للموقع</small></span></p>
+          <dl class="office-map__hours">${rows}</dl>
+          <a class="btn btn-gold" href="${esc(site.location_url)}"><svg aria-hidden="true"><use href="#i-map"/></svg>افتح في خرائط جوجل</a>
+        </figcaption>
+      </figure>`;
+}
+
+// Home contact block: what to write, the reply promise, WhatsApp and a phone call.
+const homeContact = `          ${contactLead(site)}
+          <div class="contact-cta">
+            <a class="btn btn-gold" href="${siteWa}"><svg aria-hidden="true"><use href="#i-chat"/></svg>تواصل عبر واتساب</a>
+            <a class="btn btn-ghost" href="tel:${esc(site.whatsapp.number)}"><svg aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg>اتصل بنا</a>
+          </div>`;
+
 const homeUnits = renderHomeUnits(unitsDoc.units, { whatsapp: site.whatsapp.url });
 
 // Home page: hand-written, except the blocks between <!-- build:NAME --> and <!-- /build:NAME -->.
@@ -323,6 +358,9 @@ const blocks = {
   legal: legal(siteWa),
   units: homeUnits.section,
   'units-cta': homeUnits.cta,
+  'office-map': officeMap(),
+  contact: homeContact,
+  tabbar: tabBar('home'),
 };
 let home = readFileSync(join(pub, 'index.html'), 'utf8');
 for (const [name, html] of Object.entries(blocks)) {
@@ -335,9 +373,9 @@ home = applySiteWhatsapp(home);
 writeFileSync(join(pub, 'index.html'), home);
 
 // 404: self-contained (inline styles), but the office line comes from site.json like every other page.
-writeFileSync(join(pub, '404.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة | الرمال تيم العقارية</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#1C1D21;color:#F7F4EF;font:16px/28px 'IBM Plex Sans Arabic',Tahoma,sans-serif;text-align:center;padding:16px">
-<div><img src="/assets/mark-gold.svg" alt="" width="72" style="margin:0 auto 16px"><h1 style="font-size:28px;margin:0 0 8px">الصفحة غير موجودة</h1><p style="color:#B9B2A6;margin:0 0 24px">Page not found</p><a href="/" style="color:#C8A46B">العودة للرئيسية</a><p style="color:#B9B2A6;font-size:13px;margin-top:32px">السجل التجاري ${site.commercial_registration} · رخصة فال ${site.fal_license} · واتساب <a href="${siteWa}" style="color:#B9B2A6" dir="ltr">${site.whatsapp.number}</a></p></div></body></html>
+writeFileSync(join(pub, '404.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة | الرمال تيم العقارية</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/tabbar.css">
+<body style="margin:0;box-sizing:border-box;min-height:100vh;display:grid;place-items:center;background:#1C1D21;color:#F7F4EF;font:16px/28px 'IBM Plex Sans Arabic',Tahoma,sans-serif;text-align:center">
+<div style="padding:16px"><img src="/assets/mark-gold.svg" alt="" width="72" style="margin:0 auto 16px"><h1 style="font-size:28px;margin:0 0 8px">الصفحة غير موجودة</h1><p style="color:#B9B2A6;margin:0 0 24px">Page not found</p><a href="/" style="color:#C8A46B">العودة للرئيسية</a><p style="color:#B9B2A6;font-size:13px;margin-top:32px">السجل التجاري ${site.commercial_registration} · رخصة فال ${site.fal_license} · واتساب <a href="${siteWa}" style="color:#B9B2A6" dir="ltr">${site.whatsapp.number}</a></p></div>${tabBar()}</body></html>
 `);
 
 // One urlset at public/sitemap.xml (https://remalteam.com/sitemap.xml). Not a sitemap index.

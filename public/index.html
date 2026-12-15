@@ -29,6 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=Barlow+Condensed:wght@500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/tabbar.css">
 <!-- Static hero = LCP below 1024px (and on desktop until the 3D fades in). Regenerate with scripts/render-hero-fallback.sh -->
 <link rel="preload" as="image" imagesrcset="/assets/hero/hero-portrait-390.73237ca9.webp 390w, /assets/hero/hero-portrait-780.8daca5cd.webp 780w" imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="/assets/hero/hero-landscape-1280.1c8ac88d.webp 1280w, /assets/hero/hero-landscape-2048.4528ab92.webp 2048w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
@@ -358,10 +359,25 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .places li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 20px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 4px; }
 .places strong { font: 600 22px/30px var(--f-display); }
 .places .en { color: var(--ink-muted); font-size: 17px; }
-.map-art { margin: 0; background: var(--night); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-height: 360px; }
-.map-art iframe { flex: 1; width: 100%; min-height: 320px; border: 0; display: block; }
-.map-art .pin-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; color: var(--on-night); font-size: 14px; }
-.map-art .pin-label a { color: #d8b67a; }
+/* Office location: drawn schematic, address, hours, one link to Google Maps */
+.office-map { margin: 0; background: var(--night); color: var(--on-night); border-radius: 4px; overflow: hidden; align-self: start; }
+.office-map__draw { width: 100%; height: auto; }
+.office-map__minor { fill: none; stroke: var(--earth); stroke-width: 1; stroke-linecap: round; }
+.office-map__major { fill: none; stroke: var(--on-night-muted); stroke-width: 1.75; stroke-linecap: round; }
+.office-map__node { fill: var(--night); stroke: var(--on-night-muted); stroke-width: 1.75; }
+.office-map__draw text { fill: var(--on-night); font: 600 18px var(--f-display); }
+.office-map__pin { fill: var(--gold); }
+.office-map__eye { fill: var(--night); }
+.office-map__body { padding: 16px; display: grid; gap: 12px; border-top: 1px solid rgba(247,244,239,.14); }
+.office-map__addr { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: 600 18px/28px var(--f-display); }
+.office-map__addr svg { width: 20px; height: 20px; flex: none; color: var(--gold); margin-top: 4px; }
+.office-map__addr small { display: block; font: 400 13px/20px var(--f-body); color: var(--on-night-muted); }
+.office-map__hours { margin: 0; display: grid; font-size: 14px; line-height: 24px; }
+.office-map__hours div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(247,244,239,.14); }
+.office-map__hours dt { color: var(--on-night-muted); }
+.office-map__hours dd { margin: 0; }
+.office-map .btn { justify-content: center; width: 100%; }
+.office-map .btn:focus-visible { outline-color: #d8b67a; }
 
 /* Contact + footer */
 .contact { padding-block: var(--section) 0; }
@@ -370,6 +386,8 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .contact h2 { color: var(--on-night); }
 .contact .en { color: var(--on-night-muted); }
 .contact p { color: var(--on-night-muted); margin: 0 0 24px; }
+.contact p + p { margin-top: -12px; }
+.contact-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .links { display: grid; gap: 12px; }
 .links a { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid rgba(247,244,239,.18); border-radius: 4px; color: var(--on-night); text-decoration: none; transition: border-color .2s, background-color .2s; }
 .links a:hover { border-color: var(--gold); background: rgba(200,164,107,.06); }
@@ -390,11 +408,6 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .contact .page-links h3 { color: var(--on-night); }
 .contact .page-links a { color: var(--on-night-muted); }
 .contact .page-links a:hover { color: var(--on-night); }
-
-/* Floating WhatsApp (phones) */
-.fab { position: fixed; inset-inline-start: 16px; inset-block-end: 16px; z-index: 20; box-shadow: var(--shadow-2); border-radius: 2px; transition: transform .3s, opacity .3s; }
-.fab[hidden] { display: inline-flex; transform: translateY(120%); opacity: 0; pointer-events: none; }
-@media (min-width: 768px) { .fab { display: none !important; } }
 
 /* Reveal */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
@@ -486,124 +499,40 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
         <p class="en">Available units</p>
       </div>
       <div class="rt-listing-grid">
-<article class="rt-card rt-listing" data-ref="RT-001" data-status="available">
+<article class="rt-card rt-listing rt-card--compact" data-ref="RT-001" data-status="available">
   <div class="rt-card-media"><a href="/units/RT-001/" aria-label="تفاصيل الوحدة RT-001: شقة للبيع – دور أرضي – خميس مشيط، حي شمال التضامن – 204.83 م²"><img src="/units/RT-001/photo-1.jpg" alt="شقة للبيع – دور أرضي – خميس مشيط، حي شمال التضامن – 204.83 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
   <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أرضي · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-001/">شقة للبيع – دور أرضي – خميس مشيط، حي شمال التضامن – 204.83 م²</a></h3>
+    
+    <h3 class="rt-card-title"><a href="/units/RT-001/">شقة – دور أرضي · للبيع</a></h3>
     <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي شمال التضامن، خميس مشيط</span></div>
     <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">204.83</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#building" width="18" height="18"></use></svg>الأرضي</li></ul>
-    <ul class="rt-card-features"><li>دور أرضي</li><li>مدخل سيارة</li><li>حوش</li><li>مجلس رجال مع مغاسل</li><li>مجلس نساء مع مغاسل</li><li>مقلط</li><li>صالة واسعة</li><li>مطبخ</li><li>غرفتا نوم منها ماستر</li><li>واجهة شمالية (حسب الترخيص)</li><li>عقار جديد بضمان 25 سنة على السباكة والكهرباء وتأمين 10 سنوات (حسب الترخيص)</li><li>المعاينة مجانية</li></ul>
+    <ul class="rt-card-features"><li>دور أرضي</li><li>مدخل سيارة</li><li>حوش</li><li class="rt-card-features__more"><span class="rt-num">+9</span> مزايا</li></ul>
     <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">550,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-001" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
     <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201191119</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-001</span></span></div>
   </div>
 </article>
-<article class="rt-card rt-listing" data-ref="RT-002" data-status="available">
+<article class="rt-card rt-listing rt-card--compact" data-ref="RT-002" data-status="available">
   <div class="rt-card-media"><a href="/units/RT-002/" aria-label="تفاصيل الوحدة RT-002: شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي التضامن – 337.2 م²"><img src="/units/RT-002/photo-1.jpg" alt="شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي التضامن – 337.2 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
   <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور علوي مع ملحق · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-002/">شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي التضامن – 337.2 م²</a></h3>
+    
+    <h3 class="rt-card-title"><a href="/units/RT-002/">شقة – دور علوي مع ملحق · للبيع</a></h3>
     <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي التضامن، خميس مشيط</span></div>
     <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">337.2</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#building" width="18" height="18"></use></svg>علوي + ملحق</li></ul>
-    <ul class="rt-card-features"><li>الدور العلوي: مجلس رجال مع مغاسل، مجلس نساء مع مغاسل، مقلط، صالة، مطبخ، غرفة نوم ماستر، غرفة نوم ثانية</li><li>الملحق: مجلس، صالة، مطبخ، غرفتا نوم</li><li>سطح خاص</li><li>واجهة شرقية (حسب الترخيص)</li><li>عقار جديد بضمان 25 سنة على السباكة والكهرباء وتأمين 10 سنوات (حسب الترخيص)</li><li>المعاينة مجانية</li></ul>
+    <ul class="rt-card-features"><li>الدور العلوي: مجلس رجال مع مغاسل، مجلس نساء مع مغاسل، مقلط، صالة، مطبخ، غرفة نوم ماستر، غرفة نوم ثانية</li><li>الملحق: مجلس، صالة، مطبخ، غرفتا نوم</li><li>سطح خاص</li><li class="rt-card-features__more"><span class="rt-num">+3</span> مزايا</li></ul>
     <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">690,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-002" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
     <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201191103</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-002</span></span></div>
   </div>
 </article>
-<article class="rt-card rt-listing" data-ref="RT-003" data-status="available">
+<article class="rt-card rt-listing rt-card--compact" data-ref="RT-003" data-status="available">
   <div class="rt-card-media"><a href="/units/RT-003/" aria-label="تفاصيل الوحدة RT-003: شقة للبيع – دور أرضي – أبها، حي الزهور – 202.04 م²"><img src="/units/RT-003/photo-1.jpg" alt="شقة للبيع – دور أرضي – أبها، حي الزهور – 202.04 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
   <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أرضي · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-003/">شقة للبيع – دور أرضي – أبها، حي الزهور – 202.04 م²</a></h3>
+    
+    <h3 class="rt-card-title"><a href="/units/RT-003/">شقة – دور أرضي · للبيع</a></h3>
     <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الزهور، أبها</span></div>
     <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">202.04</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#building" width="18" height="18"></use></svg>الأرضي</li></ul>
-    <ul class="rt-card-features"><li>دور أرضي</li><li>حوش خاص</li><li>مدخل رجال ومدخل نساء مستقلان</li><li>مجلس رجال مع مغاسل</li><li>مقلط</li><li>صالة واسعة</li><li>مطبخ</li><li>غرفة غسيل</li><li>3 غرف نوم منها ماستر</li><li>واجهة شرقية (حسب الترخيص)</li><li>عقار جديد بضمان 25 سنة على السباكة والكهرباء وتأمين 10 سنوات (حسب الترخيص)</li><li>المعاينة مجانية</li></ul>
+    <ul class="rt-card-features"><li>دور أرضي</li><li>حوش خاص</li><li>مدخل رجال ومدخل نساء مستقلان</li><li class="rt-card-features__more"><span class="rt-num">+9</span> مزايا</li></ul>
     <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">570,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-003" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
     <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201192002</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-003</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-004" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-004/" aria-label="تفاصيل الوحدة RT-004: شقة للبيع – دور أرضي – أبها، حي الزهور – 160.01 م²"><img src="/units/RT-004/photo-1.jpg" alt="شقة للبيع – دور أرضي – أبها، حي الزهور – 160.01 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أرضي · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-004/">شقة للبيع – دور أرضي – أبها، حي الزهور – 160.01 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الزهور، أبها</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">160.01</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#building" width="18" height="18"></use></svg>الأرضي</li></ul>
-    <ul class="rt-card-features"><li>دور أرضي</li><li>مدخل مستقل للعائلة</li><li>مجلس رجال</li><li>صالة عائلية واسعة</li><li>غرفتا نوم</li><li>3 دورات مياه</li><li>مطبخ</li><li>مستودع</li><li>غرفة غسيل</li><li>العمارة: مصعد، مدخلان، موقف خاص، عداد كهرباء وخزان مياه مستقلان</li><li>واجهة شمالية، عقار جديد (حسب الترخيص)</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">350,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-004" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201191114</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-004</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-005" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-005/" aria-label="تفاصيل الوحدة RT-005: شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي النور – 375.82 م²"><img src="/units/RT-005/photo-1.jpg" alt="شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي النور – 375.82 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور علوي مع ملحق · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-005/">شقة للبيع – دور علوي مع ملحق – خميس مشيط، حي النور – 375.82 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي النور، خميس مشيط</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">375.82</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#building" width="18" height="18"></use></svg>علوي + ملحق</li></ul>
-    <ul class="rt-card-features"><li>الدور الرئيسي: مدخل خاص، مجلس رجال، مجلس نساء، مقلط، صالة واسعة، مطبخ، مستودع، 3 غرف نوم، 4 دورات مياه</li><li>الملحق: مجلس رجال، صالة، مطبخ، غرفتا نوم</li><li>سطح خاص</li><li>واجهة شرقية (حسب الترخيص)</li><li>عقار جديد بضمان 25 سنة على السباكة والكهرباء وتأمين 10 سنوات (حسب الترخيص)</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">700,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-005" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201191999</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-005</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-006" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-006/" aria-label="تفاصيل الوحدة RT-006: شقة للبيع – دور أول – أبها، حي الغدير – 189.61 م²"><img src="/units/RT-006/photo-1.jpg" alt="شقة للبيع – دور أول – أبها، حي الغدير – 189.61 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أول · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-006/">شقة للبيع – دور أول – أبها، حي الغدير – 189.61 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الغدير، أبها</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">189.61</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#bed" width="18" height="18"></use></svg><span class="rt-num">3</span> غرف نوم</li></ul>
-    <ul class="rt-card-features"><li>المكونات: دور أول، مدخل رجال مستقل ومدخل نساء مستقل، مجلس رجال مع دورة مياه ومغاسل، مقلط طعام، مطبخ، غرفة غسيل، صالة كبيرة مع دورة مياه ومغاسل، 3 غرف نوم منها غرفتان ماستر، مصعد كهربائي يعمل، سطح خاص</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">520,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-006" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201191996</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-006</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-007" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-007/" aria-label="تفاصيل الوحدة RT-007: فيلا للبيع – أبها، حي الغدير – 319.46 م²"><img src="/units/RT-007/photo-1.jpg" alt="فيلا للبيع – أبها، حي الغدير – 319.46 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">فيلا · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-007/">فيلا للبيع – أبها، حي الغدير – 319.46 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الغدير، أبها</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">319.46</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#bed" width="18" height="18"></use></svg><span class="rt-num">5</span> غرف نوم</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#bath" width="18" height="18"></use></svg><span class="rt-num">6</span> دورات مياه</li></ul>
-    <ul class="rt-card-features"><li>المكونات: واجهة شمالية، مداخل مستقلة، شارع بعرض 10 م، مصعد مؤسس (تأسيس فقط)، 5 غرف نوم، غرفة ملابس، غرفة طعام، مجلس مستقل، غرفتا معيشة، مطبخان، غرفة غسيل، غرفة خادمة، 6 دورات مياه</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">890,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-007" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201207200</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-007</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-008" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-008/" aria-label="تفاصيل الوحدة RT-008: شقة للبيع – دور أرضي مع ملحق – خميس مشيط، حي غرناطة – 254.82 م²"><img src="/units/RT-008/photo-1.jpg" alt="شقة للبيع – دور أرضي مع ملحق – خميس مشيط، حي غرناطة – 254.82 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أرضي مع ملحق · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-008/">شقة للبيع – دور أرضي مع ملحق – خميس مشيط، حي غرناطة – 254.82 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي غرناطة، خميس مشيط</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">254.82</span> م²</li></ul>
-    <ul class="rt-card-features"><li>المكونات: دور أرضي، مدخل سيارة، حوش، مجلس رجال مع مغاسل، صالة واسعة، مقلط، مطبخ، غرفة خادمة، مستودع، غرفة نوم في الدور الأرضي، الملحق: درج داخلي، 3 غرف نوم، سطح واسع</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">749,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-008" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201207193</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-008</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-009" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-009/" aria-label="تفاصيل الوحدة RT-009: شقة للبيع – دور أول علوي – أبها، حي الغدير – 164.74 م²"><img src="/units/RT-009/photo-1.jpg" alt="شقة للبيع – دور أول علوي – أبها، حي الغدير – 164.74 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة – دور أول علوي · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-009/">شقة للبيع – دور أول علوي – أبها، حي الغدير – 164.74 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الغدير، أبها</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">164.74</span> م²</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#bed" width="18" height="18"></use></svg><span class="rt-num">3</span> غرف نوم</li><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#bath" width="18" height="18"></use></svg><span class="rt-num">4</span> دورات مياه</li></ul>
-    <ul class="rt-card-features"><li>المكونات: دور أول علوي، مدخل مشترك، 3 غرف نوم، مجلس رجال، مقلط طعام، صالة كبيرة، مطبخ، 4 دورات مياه، سطح مستقل، شارع بعرض 25 م</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">490,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-009" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201207197</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-009</span></span></div>
-  </div>
-</article>
-<article class="rt-card rt-listing" data-ref="RT-010" data-status="available">
-  <div class="rt-card-media"><a href="/units/RT-010/" aria-label="تفاصيل الوحدة RT-010: شقة للبيع مع ملحق – خميس مشيط، حي الشفاء – 274.72 م²"><img src="/units/RT-010/photo-1.jpg" alt="شقة للبيع مع ملحق – خميس مشيط، حي الشفاء – 274.72 م²" loading="lazy" decoding="async"></a><span class="rt-badge">متاح</span></div>
-  <div class="rt-card-body">
-    <div class="rt-card-type">شقة مع ملحق · للبيع</div>
-    <h3 class="rt-card-title"><a href="/units/RT-010/">شقة للبيع مع ملحق – خميس مشيط، حي الشفاء – 274.72 م²</a></h3>
-    <div class="rt-card-loc"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#pin" width="18" height="18"></use></svg><span>حي الشفاء، خميس مشيط</span></div>
-    <ul class="rt-card-specs"><li><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#area" width="18" height="18"></use></svg><span class="rt-num">274.72</span> م²</li></ul>
-    <ul class="rt-card-features"><li>المكونات: مدخل سيارة وكراج، مصعد (تأسيس)، درج داخلي وخارجي، مجلس رجال، مقلط، مطبخ، صالة واسعة، غرفة غسيل، الملحق: غرفة ماستر، غرفتا نوم، غرفة خادمة، صالة، غرفة غسيل، سطح</li><li>المعاينة مجانية</li></ul>
-    <div class="rt-card-foot"><div class="rt-price"><span class="rt-num">735,000</span><small>ر.س</small></div><a class="rt-btn rt-btn-primary" href="/wa/site?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D9%8A%D8%AA%D9%83%D9%85%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20-%20%D9%88%D8%AD%D8%AF%D8%A9%20RT-010" target="_blank" rel="noopener"><svg class="rt-icon" aria-hidden="true"><use href="/assets/icons.svg#chat" width="18" height="18"></use></svg>تواصل عبر واتساب</a></div>
-    <div class="rt-card-legal"><span>ترخيص الإعلان <span class="rt-num">7201207195</span></span><span>ينتهي <span class="rt-num">15/04/2027</span></span><span>المعلن: مكتب الرمال تيم العقارية</span><span>رخصة فال <span class="rt-num">1200048445</span></span><span>واتساب <span class="rt-num">0535330034</span></span><span>مرجع <span class="rt-num">RT-010</span></span></div>
   </div>
 </article>
       </div>
@@ -648,7 +577,7 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
           <h2 id="finance-title">نرتّب تمويلك مع كل البنوك</h2>
           <p class="en">Subsidised &amp; non-subsidised home finance</p>
           <p>نقرأ راتبك والتزاماتك وجهة عملك، ونقارن عروض البنوك لنوصلك لأنسب قسط ومدة.</p>
-          <p><strong>أرسل بياناتك على واتساب، ونرسل لك خلال دقائق أفضل حسبة لحالتك مع مقارنة البنوك، مجاناً وبدون أي التزام.</strong></p>
+          <p><strong>أرسل بياناتك على واتساب، ونرسل لك خلال دقائق وقت الدوام أفضل حسبة لحالتك مع مقارنة البنوك، مجاناً وبدون أي التزام.</strong></p>
         </div>
         <div class="types">
           <div class="type reveal">
@@ -665,7 +594,7 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
       <div class="reveal">
         <ol class="steps">
           <li><div><strong>أرسل بياناتك عبر واتساب</strong><span>الراتب، جهة العمل، الالتزامات الحالية، ونوع العقار. بياناتك لا تُشارك مع أي جهة.</span></div></li>
-          <li><div><strong>نحسب ونقارن خلال دقائق</strong><span>نرسل لك مبلغ التمويل والقسط والمدة لدى أكثر من بنك، للمدعوم وغير المدعوم، ونوضّح لك الأنسب.</span></div></li>
+          <li><div><strong>نحسب ونقارن خلال دقائق وقت الدوام</strong><span>نرسل لك مبلغ التمويل والقسط والمدة لدى أكثر من بنك، للمدعوم وغير المدعوم، ونوضّح لك الأنسب.</span></div></li>
           <li><div><strong>نجهّز الملف</strong><span>نرتّب المستندات ونتابع الطلب مع البنك.</span></div></li>
           <li><div><strong>نكمل معك حتى الإفراغ</strong><span>من اختيار العقار إلى نقل الملكية.</span></div></li>
         </ol>
@@ -706,12 +635,24 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
         <!-- build:home-links -->
 <nav class="page-links reveal" aria-label="صفحات الموقع"><div><h3>المدن</h3><ul><li><a href="/abha/">أبها</a></li><li><a href="/ahad-rafidah/">أحد رفيدة</a></li><li><a href="/khamis-mushait/">خميس مشيط</a></li><li><a href="/namas/">النماص</a></li></ul></div><div><h3>الخدمات</h3><ul><li><a href="/home-finance/">التمويل العقاري</a></li><li><a href="/mortgage-calculator/">حاسبة التمويل العقاري</a></li><li><a href="/sale/">عقارات للبيع</a></li></ul></div><div><h3>الوحدات</h3><ul><li><a href="/units/">الوحدات</a></li></ul></div></nav>
 <!-- /build:home-links -->
-        <a class="btn btn-line reveal" href="https://www.google.com/maps?cid=6580762802695110816"><svg aria-hidden="true"><use href="#i-map"/></svg>موقع المكتب على الخريطة</a>
       </div>
-      <figure class="map-art reveal">
-        <iframe title="موقع مكتب الرمال تيم على خرائط Google" src="https://maps.google.com/maps?q=18.2820398,42.5961416&amp;z=14&amp;hl=ar&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        <figcaption class="pin-label"><span>مكتب الرمال تيم · بين أبها وخميس مشيط</span><a href="https://www.google.com/maps?cid=6580762802695110816">افتح في خرائط Google</a></figcaption>
+      <!-- build:office-map -->
+      <figure class="office-map reveal">
+        <svg class="office-map__draw" viewBox="0 0 358 220" role="img" aria-label="رسم توضيحي: المكتب على شارع ذو الحليفة بين أبها وخميس مشيط">
+          <g class="office-map__minor"><path d="M-10 60C60 80 110 60 150 96S250 150 368 138"/><path d="M40 230C70 170 60 120 96 70S150 20 170-10"/><path d="M190 230C200 180 188 150 176 112S210 40 250-10"/><path d="M270 230C262 170 300 120 290 60S320 20 340-10"/><path d="M-10 150C40 140 70 170 130 180S260 200 368 190"/><circle cx="72" cy="158" r="26"/><circle cx="292" cy="62" r="30"/></g>
+          <path class="office-map__major" d="M72 158C110 150 140 128 176 112S250 80 292 62"/>
+          <circle class="office-map__node" cx="72" cy="158" r="4"/><circle class="office-map__node" cx="292" cy="62" r="4"/>
+          <text x="72" y="196" text-anchor="middle">أبها</text>
+          <text x="284" y="30" text-anchor="middle">خميس مشيط</text>
+          <g transform="translate(176 112)"><path class="office-map__pin" d="M0 0C-5-9-13-15-13-25A13 13 0 0 1 13-25C13-15 5-9 0 0Z"/><circle class="office-map__eye" cx="0" cy="-25" r="4.5"/></g>
+        </svg>
+        <figcaption class="office-map__body">
+          <p class="office-map__addr"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>شارع ذو الحليفة، أبها<small>مكتب الرمال تيم العقارية · رسم توضيحي للموقع</small></span></p>
+          <dl class="office-map__hours"><div><dt>الأحد – الخميس</dt><dd>9 ص – 5 م</dd></div><div><dt>السبت</dt><dd>9 ص – 4 م</dd></div><div><dt>الجمعة</dt><dd>مغلق</dd></div></dl>
+          <a class="btn btn-gold" href="https://www.google.com/maps?cid=6580762802695110816"><svg aria-hidden="true"><use href="#i-map"/></svg>افتح في خرائط جوجل</a>
+        </figcaption>
       </figure>
+<!-- /build:office-map -->
     </div>
   </section>
 
@@ -732,8 +673,14 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
         <div class="reveal">
           <h2 id="contact-title">تواصل معنا</h2>
           <p class="en">Get in touch</p>
-          <p>اكتب لنا على واتساب: نوع العقار، الحي، والميزانية أو بيانات التمويل. حسبة التمويل ومقارنة البنوك نرسلها لك خلال دقائق، وباقي الطلبات نرد عليها في أقرب وقت.</p>
-          <a class="btn btn-gold" href="/wa/site"><svg aria-hidden="true"><use href="#i-chat"/></svg>تواصل عبر واتساب</a>
+          <!-- build:contact -->
+          <p>اكتب لنا على واتساب: نوع العقار، الحي، والميزانية أو بيانات التمويل.</p>
+          <p>راسلنا واتساب ونرد عليك خلال دقائق وقت الدوام: الأحد إلى الخميس 9 ص – 5 م، والسبت 9 ص – 4 م.</p>
+          <div class="contact-cta">
+            <a class="btn btn-gold" href="/wa/site"><svg aria-hidden="true"><use href="#i-chat"/></svg>تواصل عبر واتساب</a>
+            <a class="btn btn-ghost" href="tel:+966535330034"><svg aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg>اتصل بنا</a>
+          </div>
+<!-- /build:contact -->
         </div>
         <div class="links reveal">
           <a href="/wa/site"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>واتساب<small class="ltr">+966 53 533 0034</small></span></a>
@@ -766,7 +713,9 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
   </section>
 </main>
 
-<a class="btn btn-gold fab" id="fab" href="/wa/site" hidden><svg aria-hidden="true"><use href="#i-chat"/></svg>واتساب</a>
+<!-- build:tabbar -->
+<nav class="tabbar" aria-label="التنقل الرئيسي"><a href="/" aria-current="page"><svg aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg>الرئيسية</a><a href="/units/"><svg aria-hidden="true"><use href="/assets/icons.svg#building"></use></svg>الوحدات</a><a href="/mortgage-calculator/"><svg aria-hidden="true"><use href="/assets/icons.svg#doc"></use></svg>الحاسبة</a><a class="tabbar__wa" href="/wa/site"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>واتساب</a></nav>
+<!-- /build:tabbar -->
 
 <script src="/assets/home.js" defer></script>
 </body>

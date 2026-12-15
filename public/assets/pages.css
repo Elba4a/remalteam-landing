@@ -51,9 +51,12 @@ p.en { direction: rtl; }
 
 section { padding-block: var(--section); }
 .sand { background: var(--surface-sand); }
-.page-hero { padding-block: 32px var(--section); border-top: 1px solid rgba(247,244,239,.1); }
-.crumbs { font-size: 14px; color: var(--on-night-muted); margin-bottom: 24px; }
+.page-hero { padding-block: 24px var(--section); border-top: 1px solid rgba(247,244,239,.1); }
+.crumbs { font-size: 14px; color: var(--on-night-muted); margin-bottom: 16px; }
 .crumbs a { color: var(--on-night-muted); }
+/* 44px tap targets: 28px line + 8px above and below, and never narrower than 44px */
+.crumbs a, .crumbs span { display: inline-block; padding-block: 8px; }
+.crumbs a { min-width: 44px; text-align: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: #d8b67a; font: 500 15px/20px var(--f-body); margin: 0 0 16px; }
 .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--gold); }
 .page-hero h1 { font: 600 40px/54px var(--f-display); margin: 0 0 8px; }
@@ -80,6 +83,7 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .contact h2 { color: var(--on-night); }
 .contact .en { color: var(--on-night-muted); }
 .contact p { color: var(--on-night-muted); margin: 0 0 24px; }
+.contact p + p { margin-top: -12px; }
 .page-links { display: flex; flex-wrap: wrap; gap: 16px 40px; }
 .page-links h3 { font-size: 16px; line-height: 24px; margin: 0 0 8px; color: var(--on-night); }
 .page-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
@@ -116,11 +120,27 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 .units-empty { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
 .units-empty h2 { font-size: 28px; line-height: 40px; }
 .units-empty p { margin: 0 0 20px; color: var(--ink-muted); }
+/* Unit page header: short H1 (two lines on a phone), then the 16:10 photo, then the price */
+.page-hero--unit { padding-block: 8px 20px; }
+.page-hero--unit .crumbs { margin-bottom: 0; }
+.page-hero--unit .eyebrow { margin-bottom: 8px; }
+/* 24px at 390px, 22px at 360px: the longest type + district heading stays on two lines in Alexandria */
+.page-hero--unit h1 { font-size: clamp(22px, 6.15vw, 24px); line-height: 1.5; margin: 0; }
+.page-hero--unit + section { padding-top: 16px; }
+@media (min-width: 768px) {
+  .page-hero--unit { padding-block: 16px 32px; }
+  .page-hero--unit h1 { font-size: 40px; line-height: 54px; }
+  .page-hero--unit + section { padding-top: 32px; }
+}
 .unit-layout { display: grid; gap: 24px; }
-.unit-gallery { min-width: 0; }
-.unit-gallery img { width: 100%; height: auto; background: var(--surface-sand); }
-.unit-gallery__rest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.unit-buy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.unit-gallery, .unit-gallery__rest { min-width: 0; }
+.unit-gallery img, .unit-gallery__rest img { width: 100%; height: auto; background: var(--surface-sand); }
+.unit-gallery > img { aspect-ratio: 16 / 10; object-fit: cover; }
+.unit-gallery__rest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.unit-buy { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.unit-buy__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.unit-buy__tags { display: flex; align-items: center; gap: 8px; }
+.unit-buy > .btn { justify-content: center; }
 .unit-price { margin: 0; font: 600 32px/44px var(--f-fig); color: var(--ink); }
 .unit-price--closed { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .unit-deal { margin: 0; display: inline-flex; align-items: center; height: 24px; padding-inline: 8px; border-radius: 2px; background: var(--gold); color: var(--on-gold); font: 600 12px/18px var(--f-body); }
@@ -143,12 +163,27 @@ h3 { font: 600 20px/30px var(--f-display); margin: 0 0 6px; }
 @media (min-width: 768px) {
   .unit-gallery__rest { grid-template-columns: 1fr 1fr 1fr; }
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .unit-layout { grid-template-columns: 1.35fr .65fr; align-items: start; }
   .unit-gallery { grid-column: 1; grid-row: 1; }
-  .unit-video { grid-column: 1; grid-row: 2; }
+  .unit-gallery__rest { grid-column: 1; grid-row: 2; }
+  .unit-video { grid-column: 1; grid-row: 3; }
   .unit-buy { grid-column: 2; grid-row: 1; }
-  .unit-specs { grid-column: 2; grid-row: 2; }
+  .unit-specs { grid-column: 2; grid-row: 2 / span 2; }
 }
+/* Phone price bar (under 960px): price on one side, the unit's WhatsApp link on the other.
+   It replaces the site tab bar on unit pages; the same CTA inside the page is hidden. */
+.unit-bar { display: none; }
+@media (max-width: 959.98px) {
+  body.has-unit-bar { padding-bottom: calc(69px + env(safe-area-inset-bottom, 0px)); }
+  .has-unit-bar .unit-buy > .btn { display: none; }
+  .unit-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--night); color: var(--on-night); border-top: 1px solid rgba(247,244,239,.14); }
+  .unit-bar__price { margin: 0; display: grid; min-width: 0; font: 600 24px/28px var(--f-fig); }
+  .unit-bar__price small { font: 400 12px/16px var(--f-body); color: var(--on-night-muted); }
+  .unit-bar__price--text { font: 600 16px/28px var(--f-body); }
+  .unit-bar .btn { flex: none; min-width: 150px; justify-content: center; }
+  .unit-bar .btn:focus-visible { outline-color: #d8b67a; }
+}
+@media print { .unit-bar { display: none; } }
 .unit-logo-card{display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:16/10;background:var(--night,#1b1712);color:var(--gold,#c9a45c);border-radius:inherit}
 .unit-logo-card img{width:min(50%,220px);height:auto}
