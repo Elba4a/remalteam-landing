@@ -1,5 +1,6 @@
 {
   "name": "remalteam-landing",
+  "account_id": "b6032b6fc9be1e848775179dc39093f3",
   "main": "worker.js",
   "compatibility_date": "2026-10-01",
   "assets": {
